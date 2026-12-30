@@ -3,7 +3,7 @@
 
 """Campaign 19 — Wave 2: Sparse Floquet-QCQP Dual SDP Upper Bound & Verlan Blueprint Extractor.
 
-Implements Blueprint 03 Section 4:
+Implements the banded coupled-harmonic Floquet-QCQP dual SDP:
   Computes rigorous, structure-agnostic upper bounds B_Floquet(Delta_eps_max, d, Omega, P_pump_max)
   and static LTI ceilings B_LTI(Delta_eps_max, d) on broadband weighted all-sideband absorption
     f_0(E) = sum_{a=1}^K w_a (1 - R_tot^2(E^{(a)}))

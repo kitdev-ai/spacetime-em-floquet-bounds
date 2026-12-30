@@ -1,23 +1,6 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-.venv/
-.venv*/
-.envs/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-build/
-dist/
-
-# Lean 4 / Lake build artifacts
-.lake/
-lean_c19/.lake/
-
-# Temporary staging / OS artifacts
-.publish_stage/
+*.pyc
 .DS_Store
-*.swp
-*.swo
+lean_c19/.lake/
+.publish_stage/
+*.png

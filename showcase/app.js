@@ -1,4 +1,4 @@
-/* Zero-dependency interactive showcase for spacetime-em-floquet-bounds (v1.0.0)
+/* Zero-dependency interactive showcase for spacetime-em-floquet-bounds (v1.0.1)
  * 100% synced bit-for-bit to campaigns/c19_spacetime_rozanov/results/*.json
  */
 (function () {
@@ -24,16 +24,16 @@
         id: "1A",
         label: "1A: CW Slab",
         title: "Regime 1A — CW Multi-Harmonic Spacetime Slab (μ ≡ 1)",
-        summary: "Confirms Theorem 1: saturates 98.5% of 2π² across [0.05, 40] without ever exceeding 1.0× Rozanov.",
+        summary: "Consistent with Proposition 1: saturates 98.5% of 2π² across [0.05, 40] without exceeding 1.0× Rozanov (no net CW absorption gain over static twin).",
         stats: [
           { k: "Narrow [0.4, 4.0] I₀", v: "16.059 (0.814×)" },
           { k: "Narrow Static Twin", v: "16.047 (0.813×)" },
           { k: "Wide [0.05, 40] I₀", v: "19.444 (0.985×)" },
           { k: "Wide I_tot / β_OOB", v: "19.377 / 0.00373" },
-          { k: "Converged ρ(M) (k=640)", v: "0.1976 (PASS)" },
-          { k: "3-Way FSV GDM", v: "0.0181 (Bal 2.9e-15)" },
+          { k: "Monodromy ρ(M) (k=640)", v: "0.1976 (~1% of k=1280)" },
+          { k: "3-Way FSV-like GDM", v: "0.0181 (Bal 2.9e-15)" },
         ],
-        note: "On the narrow band [0.4, 4.0], band I_tot = 16.047 vs static twin 16.047 (+0.07% on carrier), illustrating why clean narrow/wide band separation is essential.",
+        note: "On [0.4, 4.0], I_tot = 16.047 matches the static twin 16.047 (carrier within 0.07%): time modulation provides no net CW absorption gain in Regime 1A.",
       },
       {
         id: "1B",
@@ -45,10 +45,10 @@
           { k: "Wide w_pump mean", v: "-0.00313" },
           { k: "Wide I₀ / I_tot", v: "19.455 / 19.119" },
           { k: "Wide β_OOB", v: "0.01444" },
-          { k: "Converged ρ(M) (k=640)", v: "0.1358 (PASS)" },
-          { k: "3-Way FSV GDM", v: "0.0206 (Bal 1.7e-15)" },
+          { k: "Monodromy ρ(M) (k=640)", v: "0.1358 (~1% of k=1280)" },
+          { k: "3-Way FSV-like GDM", v: "0.0206 (Bal 1.7e-15)" },
         ],
-        note: "Strictly negative w_pump < 0 across every frequency in [0.4, 4.0] (max -0.00070 < 0), verified by FDFD, D-B CN-Yee, and SBP-RK4.",
+        note: "Wide-band I_tot (19.119) is slightly lower than its static twin (19.426); the signature effect in 1B is strictly negative w_pump < 0 across [0.4, 4.0], verified across 3 solvers.",
       },
       {
         id: "2P",
@@ -61,7 +61,7 @@
           { k: "True CW I₀ / I_tot", v: "14.828 / 13.838" },
           { k: "Pump Work W_pump/E_in", v: "0.00000 (exact)" },
           { k: "Converged ρ(M) (k=640)", v: "0.0309 (PASS)" },
-          { k: "Yee vs SBP-RK4 GDM", v: "0.0066 (Bal 8.7e-15)" },
+          { k: "Yee vs SBP-RK4 FSV-like GDM", v: "0.0066 (Bal 8.7e-15)" },
         ],
         note: "Use the interactive 16-phase slider in Section 2 below to inspect arrival-phase drop (38% drop at T/4 with identical Ohmic absorption) and spectral-wing spikes up to 5.25.",
       },
@@ -91,7 +91,7 @@
           { k: "3A-hi (M=0.95, Ω=0.25) I₀", v: "9.722 (3.095×π)" },
           { k: "3A-hi I_BF,tot / w_pump", v: "6.423 (2.044×) / +0.00588" },
           { k: "3A-hi ρ(M) exact", v: "1.22e-70" },
-          { k: "HB vs RK4 FSV GDM", v: "0.00010 / 0.00003" },
+          { k: "HB vs RK4 FSV-like GDM", v: "0.00010 / 0.00003" },
         ],
         note: "3A-hi is cross-validated at finite Ω = 0.25 via coupled-harmonic balance + 4th-order RK4 (energy balance 8.88e-16), not the adiabatic Ω→0 formula.",
       },
@@ -158,34 +158,34 @@
     },
 
     qcqp1D: [
-      { bud: "0.10", p: "0.00", lti: 0.4671, flq: 0.4704, ref: 0.4671, gap: "1.01×", wp: "1.7e-17" },
-      { bud: "0.10", p: "0.05", lti: 0.4671, flq: 0.4828, ref: 0.4671, gap: "1.03×", wp: "1.2e-5" },
-      { bud: "0.10", p: "0.20", lti: 0.4671, flq: 0.5200, ref: 0.4671, gap: "1.11×", wp: "7.7e-7" },
-      { bud: "0.20", p: "0.00", lti: 0.4710, flq: 0.4857, ref: 0.4709, gap: "1.03×", wp: "4.8e-17" },
-      { bud: "0.20", p: "0.05", lti: 0.4710, flq: 0.5160, ref: 0.4710, gap: "1.10×", wp: "1.1e-6" },
-      { bud: "0.20", p: "0.20", lti: 0.4710, flq: 0.6004, ref: 0.4708, gap: "1.28×", wp: "1.2e-4" },
-      { bud: "0.30", p: "0.00", lti: 0.4748, flq: 0.5227, ref: 0.4746, gap: "1.10×", wp: "2.6e-17" },
-      { bud: "0.30", p: "0.05", lti: 0.4748, flq: 0.5476, ref: 0.4745, gap: "1.15×", wp: "1.4e-5" },
-      { bud: "0.30", p: "0.20", lti: 0.4748, flq: 0.6389, ref: 0.4747, gap: "1.35×", wp: "1.4e-5" },
-      { bud: "0.40", p: "0.00", lti: 0.4806, flq: 0.5883, ref: 0.4779, gap: "1.23×", wp: "1.7e-17" },
-      { bud: "0.40", p: "0.05", lti: 0.4806, flq: 0.6188, ref: 0.4780, gap: "1.29×", wp: "1.9e-5" },
-      { bud: "0.40", p: "0.20", lti: 0.4806, flq: 0.7361, ref: 0.4780, gap: "1.54×", wp: "4.3e-5" },
+      { bud: "0.10", p: "0.00", lti: 0.4671, flq: 0.4704, ref: 0.4671, ratio: "1.0000", gap: "1.007×", wp: "1.7e-17" },
+      { bud: "0.10", p: "0.05", lti: 0.4671, flq: 0.4828, ref: 0.4671, ratio: "0.9999", gap: "1.034×", wp: "1.2e-5" },
+      { bud: "0.10", p: "0.20", lti: 0.4671, flq: 0.5200, ref: 0.4671, ratio: "0.9999", gap: "1.113×", wp: "7.7e-7" },
+      { bud: "0.20", p: "0.00", lti: 0.4710, flq: 0.4857, ref: 0.4709, ratio: "0.9998", gap: "1.031×", wp: "4.8e-17" },
+      { bud: "0.20", p: "0.05", lti: 0.4710, flq: 0.5160, ref: 0.4710, ratio: "1.0000", gap: "1.095×", wp: "1.1e-6" },
+      { bud: "0.20", p: "0.20", lti: 0.4710, flq: 0.6004, ref: 0.4708, ratio: "0.9995", gap: "1.275×", wp: "1.2e-4" },
+      { bud: "0.30", p: "0.00", lti: 0.4748, flq: 0.5227, ref: 0.4746, ratio: "0.9996", gap: "1.101×", wp: "2.6e-17" },
+      { bud: "0.30", p: "0.05", lti: 0.4748, flq: 0.5476, ref: 0.4745, ratio: "0.9995", gap: "1.154×", wp: "1.4e-5" },
+      { bud: "0.30", p: "0.20", lti: 0.4748, flq: 0.6389, ref: 0.4747, ratio: "0.9997", gap: "1.346×", wp: "1.4e-5" },
+      { bud: "0.40", p: "0.00", lti: 0.4806, flq: 0.5883, ref: 0.4779, ratio: "0.9945", gap: "1.231×", wp: "1.7e-17" },
+      { bud: "0.40", p: "0.05", lti: 0.4806, flq: 0.6188, ref: 0.4780, ratio: "0.9947", gap: "1.295×", wp: "1.9e-5" },
+      { bud: "0.40", p: "0.20", lti: 0.4806, flq: 0.7361, ref: 0.4780, ratio: "0.9947", gap: "1.540×", wp: "4.3e-5" },
     ],
 
     qcqp2D: [
-      { bud: "0.30", p: "0.00", lti: 0.7118, flq: 0.7120, ref: 0.7118, gap: "1.000×", wp: "3.3e-18" },
-      { bud: "0.30", p: "0.05", lti: 0.7118, flq: 0.7120, ref: 0.7118, gap: "1.000×", wp: "3.3e-18" },
-      { bud: "0.60", p: "0.00", lti: 0.7445, flq: 0.7534, ref: 0.7394, gap: "1.019×", wp: "5.7e-18" },
-      { bud: "0.60", p: "0.05", lti: 0.7445, flq: 0.7759, ref: 0.7394, gap: "1.049×", wp: "-1.2e-18" },
-      { bud: "0.85", p: "0.00", lti: 0.7706, flq: 0.7903, ref: 0.7581, gap: "1.043×", wp: "-1.1e-17" },
-      { bud: "0.85", p: "0.05", lti: 0.7706, flq: 0.8557, ref: 0.7579, gap: "1.129×", wp: "3.0e-11" },
+      { bud: "0.30", p: "0.00", lti: 0.7118, flq: 0.7120, ref: 0.7118, ratio: "1.0000", gap: "1.0002×", wp: "3.3e-18" },
+      { bud: "0.30", p: "0.05", lti: 0.7118, flq: 0.7120, ref: 0.7118, ratio: "1.0000", gap: "1.0002×", wp: "3.3e-18" },
+      { bud: "0.60", p: "0.00", lti: 0.7445, flq: 0.7534, ref: 0.7394, ratio: "0.9931", gap: "1.019×", wp: "5.7e-18" },
+      { bud: "0.60", p: "0.05", lti: 0.7445, flq: 0.7759, ref: 0.7394, ratio: "0.9931", gap: "1.049×", wp: "-1.2e-18" },
+      { bud: "0.85", p: "0.00", lti: 0.7706, flq: 0.7903, ref: 0.7581, ratio: "0.9837", gap: "1.043×", wp: "-1.1e-17" },
+      { bud: "0.85", p: "0.05", lti: 0.7706, flq: 0.8557, ref: 0.7579, ratio: "0.9835", gap: "1.129×", wp: "3.0e-11" },
     ],
 
     leanCerts: [
-      { name: "StaticLTIBoundCert", dim: "25×25 (1e4)", res: "2.9e-15 / 2.8e-14", bound: "≤ 597/1000 = 0.597", hi: false },
-      { name: "FloquetQCQPBoundCert (n_t=4)", dim: "25×25 (1.6e5)", res: "4.7e-14 / 1.8e-15", bound: "≤ 611/1000 = 0.611", hi: true },
-      { name: "ChordalCliqueBoundCert", dim: "2×7×7", res: "2.9e-15 / 3.5e-15", bound: "≤ 774/1000 = 0.774", hi: false },
-      { name: "LyapunovChampionCert (k=640)", dim: "32×32 (×4)", res: "δ=3.16e-4 < 3.3e-4", bound: "‖Mx‖_P ≤ 0.348‖x‖_P", hi: false },
+      { name: "StaticLTIBoundCert (Fin 24)", dim: "25×25 (1e4)", res: "2.9e-15 / 2.8e-14", bound: "≤ 597/1000 = 0.597", hi: false },
+      { name: "FloquetQCQPBoundCert (Fin 24, n_t=4)", dim: "25×25 (1.6e5)", res: "4.7e-14 / 1.8e-15", bound: "≤ 611/1000 = 0.611", hi: true },
+      { name: "ChordalCliqueBoundCert (Fin 8)", dim: "2×7×7", res: "2.9e-15 / 3.5e-15", bound: "≤ 774/1000 = 0.774", hi: false },
+      { name: "LyapunovChampionCert (FP64 M_640)", dim: "32×32 (×4)", res: "δ=3.16e-4 < 3.3e-4", bound: "‖M₆₄₀x‖_P ≤ 0.348‖x‖_P", hi: false },
     ],
 
     monodromy: {
@@ -208,7 +208,7 @@
         "harmonicMean_const_one", "harmonicMean_lt_arithMean_of_nonconst",
         "dc_faraday_pec_forces_zero_E", "floquet_stability_decouples_harmonics",
         "dc_magnetic_flux_const_and_mu_eff", "low_freq_faraday_pec_S00_deriv",
-        "nonmagnetic_mu_eff_eq_one", "modulated_mu_eff_le_arith_mean",
+        "harmonicMean_unit_permeability", "harmonicMean_le_and_lt_arithMean",
         "blaschke_norm_eq_one_on_real", "blaschke_norm_lt_one_uhp",
         "blaschke_log_deriv_im_pos", "blaschke_wavelength_penalty_eq",
         "cauchy_blaschke_upper_bound", "cauchy_blaschke_eq_iff_min_phase",
@@ -532,19 +532,19 @@
       xsvg += `<circle cx="${cx}" cy="${yR(DATA.xval2D.r00T[i]).toFixed(1)}" r="3.6" fill="var(--surface)" stroke="${navy}" stroke-width="1.5"/>`;
       xsvg += `<rect x="${(Number(cx) - 3.2).toFixed(1)}" y="${(yR(DATA.xval2D.rtotT[i]) - 3.2).toFixed(1)}" width="6.4" height="6.4" fill="var(--surface)" stroke="${orange}" stroke-width="1.5"/>`;
     });
-    xsvg += `<text x="${W - pR - 6}" y="${pT + 14}" text-anchor="end" font-size="10" fill="${navy}" font-weight="700">Blue: |S₀₀| (GDM 0.00380)</text>`;
-    xsvg += `<text x="${W - pR - 6}" y="${pT + 28}" text-anchor="end" font-size="10" fill="${orange}" font-weight="700">Orange: R_tot (GDM 0.00536)</text>`;
+    xsvg += `<text x="${W - pR - 6}" y="${pT + 14}" text-anchor="end" font-size="10" fill="${navy}" font-weight="700">Blue: |S₀₀| (FSV-like GDM 0.00380)</text>`;
+    xsvg += `<text x="${W - pR - 6}" y="${pT + 28}" text-anchor="end" font-size="10" fill="${orange}" font-weight="700">Orange: R_tot (FSV-like GDM 0.00536)</text>`;
     xsvg += `<text x="${(pL + W - pR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="${textCol}">ω (log scale) · Lines = 2D Bloch–Floquet · Markers = CN-TD Verifier · ρ(M₂D)=0.1535</text>`;
     xsvg += `</svg>`;
     xv.innerHTML = xsvg;
 
-    // Summary stats & table
+    // Summary stats & table (lead with all-sideband total)
     document.getElementById("varactor-summary").innerHTML = `
+      <div class="mini-stat"><div class="k">Flagship 10× 3H Total (Strictest)</div><div class="v" style="color:var(--orange)">3.723 (${(3.723 / normObj.denom).toFixed(3)}×)</div></div>
       <div class="mini-stat"><div class="k">Flagship 10× 3H Carrier</div><div class="v" style="color:var(--orange)">5.309 (${(5.309 / normObj.denom).toFixed(3)}×)</div></div>
-      <div class="mini-stat"><div class="k">Flagship 10× 3H Total</div><div class="v" style="color:var(--orange)">3.723 (${(3.723 / normObj.denom).toFixed(3)}×)</div></div>
       <div class="mini-stat"><div class="k">Advantage vs 10× Sinusoid</div><div class="v" style="color:var(--green)">+18.4% CW Total</div></div>
       <div class="mini-stat"><div class="k">CW Rozanov Invariant</div><div class="v">19.583 (0.992× ≤ 1)</div></div>
-      <div class="mini-stat"><div class="k">Diffractive Check (ω=90)</div><div class="v">|r_diff|²=1.16e-2</div></div>
+      <div class="mini-stat"><div class="k">Model Scope (Lossless)</div><div class="v">R_s, C_p omitted</div></div>
     `;
 
     const tbody = document.querySelector("#table-varactor tbody");
@@ -553,8 +553,8 @@
         <td><strong>${r.tag}</strong></td>
         <td>${r.wave}</td>
         <td class="num">${r.sh.toFixed(3)}×</td>
-        <td class="num">${r.bf0.toFixed(3)} (${(r.bf0 / Math.PI).toFixed(3)}× / ${(r.bf0 / 2.980258).toFixed(3)}×)</td>
         <td class="num">${r.bft.toFixed(3)} (${(r.bft / Math.PI).toFixed(3)}× / ${(r.bft / 2.980258).toFixed(3)}×)</td>
+        <td class="num">${r.bf0.toFixed(3)} (${(r.bf0 / Math.PI).toFixed(3)}× / ${(r.bf0 / 2.980258).toFixed(3)}×)</td>
         <td class="num">${r.roz0.toFixed(3)} (${(r.roz0 / (2 * Math.PI * Math.PI)).toFixed(3)}×)</td>
         <td class="num">${r.rozt.toFixed(3)} (${(r.rozt / (2 * Math.PI * Math.PI)).toFixed(3)}×)</td>
       </tr>
@@ -657,8 +657,8 @@
     tel.innerHTML = tsvg;
 
     document.getElementById("qcqp-callout").innerHTML = is1D
-      ? "<strong>1D Strict Monotonicity Verified:</strong> 0% violations across all 12 rows; at P<sub>max</sub>=0, <code>max w_pump ≤ 4.8e-17</code> and gap closes to <code>1.01×</code>."
-      : "<strong>2D Strict Monotonicity Verified:</strong> 0% violations across all 6 rows; gap reaches <code>1.000×</code> exact at |ΔC/C̄|=0.30 and <code>1.013×</code> at K=3.";
+      ? "<strong>1D Strict Monotonicity &amp; Honest B<sub>LTI</sub> Comparison:</strong> 0% violations across all 12 rows (<code>max w_pump ≤ 4.8e-17</code> at P<sub>max</sub>=0), but no exhibited design exceeds <code>B_LTI</code> (<code>A_ref/B_LTI ∈ [0.9945, 1.0000]</code>)."
+      : "<strong>2D Strict Monotonicity &amp; Honest B<sub>LTI</sub> Comparison:</strong> 0% violations across all 6 rows; no exhibited design exceeds <code>B_LTI,2D</code> (<code>1.0002×</code> at 0.30 closes onto a static-achievable point).";
 
     document.querySelector("#table-qcqp tbody").innerHTML = rows.map((r) => `
       <tr>
@@ -667,6 +667,7 @@
         <td class="num">${r.lti.toFixed(4)}</td>
         <td class="num"><strong>${r.flq.toFixed(4)}</strong></td>
         <td class="num">${r.ref.toFixed(4)}</td>
+        <td class="num">${r.ratio}</td>
         <td class="num"><strong>${r.gap}</strong></td>
         <td class="num">${r.wp}</td>
         <td><span style="color:var(--green);font-weight:700;">PASS</span></td>

@@ -1,4 +1,4 @@
-\begin{thebibliography}{16}
+\begin{thebibliography}{17}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -48,6 +48,12 @@ Zeki Hayran and Francesco Monticone.
 \newblock \emph{Physical Review Applied}, 21\penalty0 (4):\penalty0 044007, 2024.
 \newblock \doi{10.1103/PhysRevApplied.21.044007}.
 \newblock arXiv:2305.07235 [physics.optics].
+
+\bibitem[Wang et~al.(2026)Wang, Li, Mirmoosa, and Wang]{Wang2026}
+Maoxin Wang, Zeyuan Li, Mohammad~Sajjad Mirmoosa, and Xuchen Wang.
+\newblock Experimental observation of metasurface absorption beyond the {R}ozanov bound via temporal modulation, 2026.
+\newblock \doi{10.48550/arXiv.2611.38686}.
+\newblock arXiv:2611.38686 [physics.app-ph].
 
 \bibitem[Shlivinski and Hadad(2026)]{ShlivinskiHadad2026}
 Amir Shlivinski and Yakir Hadad.

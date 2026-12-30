@@ -3,7 +3,7 @@
 
 """Campaign 19 — Wave 2: Sparse Floquet-QCQP Dual SDP Bound Atlas & Verlan-Seeded Gap Closure.
 
-Executes Blueprint 03 Section 4 & Phase 1 Worker 2:
+Executes the 1D sparse Floquet-QCQP dual atlas and Verlan refinement:
   1. Monotonic multi-frequency tightening study (K = 1, 2, 4 coupled frequencies via
      cross-frequency shared-medium constraints Eq. 25) for BOTH Static LTI (N_H = 0) and
      Floquet Spacetime (N_H = 2) absorbers.

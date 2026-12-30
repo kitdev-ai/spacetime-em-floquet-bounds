@@ -1,13 +1,13 @@
 cff-version: 1.2.0
-message: "If you use these Lean 4 formalizations, Floquet-QCQP dual solvers, or 2D varactor metagrating results, please cite this release."
-title: "Machine-Verified Cauchy-Floquet Bounds, Sparse Floquet-QCQP, and Realizable 2D Varactor Metagratings Beyond Classical Limits"
-version: "1.0.0"
+message: "If you use these Lean 4 certificates, Floquet-QCQP dual solvers, or 2D varactor metagrating simulations, please cite this release. Code and Lean 4 proofs are Apache-2.0; manuscript, figures, and documentation are CC-BY-4.0."
+title: "Spacetime-Modulated Electromagnetic Absorbers Beyond Classical Bounds: Conditional Cauchy-Floquet Limits, Sparse Floquet-QCQP Duals, and Lean-Checked Certificates"
+version: "1.0.1"
 date-released: "2026-12-30"
 authors:
   - name: "Mohit (kitdev-ai)"
     affiliation: "Independent Research / EM Discovery Lab"
 repository-code: "https://github.com/kitdev-ai/spacetime-em-floquet-bounds"
-url: "https://floquet.kitdev.ai"
+url: "https://floquet.pages.dev/"
 license: Apache-2.0
 keywords:
   - spacetime-modulated electromagnetism
@@ -19,3 +19,11 @@ keywords:
   - Lean 4
   - formal verification
   - Lyapunov stability
+preferred-citation:
+  type: article
+  title: "Spacetime-Modulated Electromagnetic Absorbers Beyond Classical Bounds: Conditional Cauchy-Floquet Limits, Sparse Floquet-QCQP Duals, and Lean-Checked Certificates"
+  authors:
+    - name: "Mohit (kitdev-ai)"
+      affiliation: "Independent Research / EM Discovery Lab"
+  year: 2026
+  url: "https://floquet.pages.dev/"

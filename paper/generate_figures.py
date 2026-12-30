@@ -25,7 +25,8 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 
-CAMPAIGN_DIR = Path(__file__).resolve().parents[1]
+_PARENT = Path(__file__).resolve().parents[1]
+CAMPAIGN_DIR = _PARENT if (_PARENT / "results").is_dir() else (_PARENT / "campaigns" / "c19_spacetime_rozanov")
 RESULTS_DIR = CAMPAIGN_DIR / "results"
 FIG_DIR = Path(__file__).resolve().parent / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -150,12 +151,13 @@ def fig1_cauchy_floquet_nogo() -> None:
     ax2b.set_ylim(0.48, 0.94)
 
     ax2.annotate(
-        r"Peak $1.110\times$ ($21.91$)" + "\n" + r"$W_{\mathrm{pump}}\equiv 0$",
+        r"Peak $1.110\times$ ($21.91$), $W_{\mathrm{pump}}\equiv 0$",
         xy=(0.0, r2p["eta_pulse_peak"]),
-        xytext=(0.15, 1.075),
-        fontsize=6.3,
+        xytext=(0.14, 1.18),
+        fontsize=6.15,
         color=NAVY,
         fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.18", fc="#eff6ff", ec="#93c5fd", lw=0.55),
         arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.8),
     )
     ax2.annotate(
@@ -184,7 +186,7 @@ def fig1_cauchy_floquet_nogo() -> None:
     ax2.set_ylabel(r"Normalized pulse integral $\eta_{\mathrm{pulse}} = I_{\mathrm{pulse}}/(2\pi^2)$")
     ax2.set_title(r"(b) Regime 2P Zero-Pump Pulse: 16-Phase Synchronization")
     ax2.set_xlim(-0.04, 1.04)
-    ax2.set_ylim(0.24, 1.44)
+    ax2.set_ylim(0.22, 1.56)
     ax2.grid(True)
 
     h1, l1 = ax2.get_legend_handles_labels()
@@ -231,23 +233,45 @@ def fig2_varactor_metagrating_2d() -> None:
 
     pi_val = math.pi
     ctot_val = spec["effective_params"]["bf_static_port_ctot_pi"]
-    ax1.axhline(pi_val, color=CRIMSON, ls="--", lw=1.05, zorder=5)
-    ax1.axhline(ctot_val, color=TEAL, ls=":", lw=1.05, zorder=5)
-    ax1.text(-0.42, pi_val + 0.14, r"$\pi/\bar{C}_{\mathrm{eff}} = 3.142$", fontsize=6.2, color=CRIMSON, fontweight="bold")
-    ax1.text(-0.42, ctot_val - 0.34, r"$\pi/C_{\mathrm{tot}} = 2.980$", fontsize=6.1, color=TEAL)
+    ax1.axhline(pi_val, color=CRIMSON, ls="--", lw=1.05, zorder=5,
+                label=r"$\pi/\bar{C}_{\mathrm{eff}} = 3.142$")
+    ax1.axhline(ctot_val, color=TEAL, ls=":", lw=1.15, zorder=5,
+                label=r"$\pi/C_{\mathrm{tot}} = 2.980$")
 
-    # Clean bar labels with zero overlap
-    ax1.text(3 + 0.5 * w, h3_c[3] + 0.14, r"$1.69\times\pi$", ha="center", va="bottom", fontsize=6.3, fontweight="bold", color=ORANGE)
-    ax1.text(3 + 1.92 * w, h3_t[3] + 0.14, r"$1.19\times\pi$", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color="#9a3412")
-    ax1.text(3 - 0.58 * w, sin_t[3] + 0.14, r"$1.00\times$", ha="center", va="bottom", fontsize=5.7, color=NAVY)
-    ax1.text(2 + 1.72 * w, h3_t[2] + 0.14, r"$1.03\times$", ha="center", va="bottom", fontsize=5.7, color="#9a3412")
+    # Clean non-colliding bar annotations with leader arrows into open whitespace
+    ax1.text(3 + 0.5 * w, h3_c[3] + 0.14, r"$1.69\times\pi$", ha="center", va="bottom",
+             fontsize=6.2, fontweight="bold", color=ORANGE)
+    ax1.annotate(
+        r"$1.19\times\pi$",
+        xy=(3 + 1.5 * w, h3_t[3]),
+        xytext=(3.52, 4.72),
+        ha="center", va="bottom", fontsize=5.85, fontweight="bold", color="#9a3412",
+        bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="#fdba74", lw=0.5),
+        arrowprops=dict(arrowstyle="->", color="#9a3412", lw=0.7, connectionstyle="arc3,rad=-0.10"),
+    )
+    ax1.annotate(
+        r"$1.00\times\pi$",
+        xy=(3 - 0.5 * w, sin_t[3]),
+        xytext=(2.55, 5.25),
+        ha="center", va="bottom", fontsize=5.7, color=NAVY,
+        bbox=dict(boxstyle="round,pad=0.13", fc="white", ec="#93c5fd", lw=0.5),
+        arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.7, connectionstyle="arc3,rad=0.12"),
+    )
+    ax1.annotate(
+        r"$1.03\times\frac{\pi}{C_{\mathrm{tot}}}$",
+        xy=(2 + 1.5 * w, h3_t[2]),
+        xytext=(2.30, 4.46),
+        ha="center", va="bottom", fontsize=5.5, color="#9a3412",
+        bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="#fdba74", lw=0.5),
+        arrowprops=dict(arrowstyle="->", color="#9a3412", lw=0.65),
+    )
 
     ax1.text(
         0.02, 0.97,
         r"CW Rozanov ($d\lambda/d$): $I_{\mathrm{Roz},0} = 0.992\times \leq 1$" + "\n" +
         r"$\mu_{\mathrm{eff,2D}} = 1.0000000$ ($G_{\mathrm{eff}} \equiv 1.0$)",
         transform=ax1.transAxes,
-        fontsize=6.0,
+        fontsize=5.9,
         va="top",
         ha="left",
         color="#1e293b",
@@ -256,14 +280,14 @@ def fig2_varactor_metagrating_2d() -> None:
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(ratios_lbl)
-    ax1.set_xlim(-0.50, 3.74)
+    ax1.set_xlim(-0.52, 3.92)
     ax1.set_xlabel(r"Varactor capacitance ratio $C_{\max}/C_{\min}$")
     ax1.set_ylabel(r"CW Bode–Fano integral $I_{\mathrm{BF}}$ (rad/s)")
     ax1.set_title(r"(a) 2D Varactor Metagrating: 3-Harmonic vs. Sinusoid")
-    ax1.set_ylim(0, 7.25)
+    ax1.set_ylim(0, 7.65)
     ax1.grid(True, axis="y")
-    ax1.legend(loc="upper left", bbox_to_anchor=(0.01, 0.805), ncol=2, fontsize=5.65,
-               columnspacing=0.55, handlelength=1.15)
+    ax1.legend(loc="upper left", bbox_to_anchor=(0.01, 0.815), ncol=2, fontsize=5.45,
+               columnspacing=0.5, handlelength=1.15, labelspacing=0.25)
 
     # ---- Panel (b): Flagship 10x FDFD vs CN-TD cross-validation + waveform inset ----
     wp = np.array(xval["w_probes"])
@@ -287,10 +311,10 @@ def fig2_varactor_metagrating_2d() -> None:
     rho2d = m2d["stability_2d"]["monodromy"]["rho_M"]
     ax2.text(
         0.50, 0.03,
-        f"FSV GDM: {fsv0:.5f} ($|S_{{00}}|$), {fsvt:.5f} ($R_{{\\mathrm{{tot}}}}$)  |  "
+        f"FSV-like GDM: {fsv0:.5f} ($|S_{{00}}|$), {fsvt:.5f} ($R_{{\\mathrm{{tot}}}}$)  |  "
         f"$\\rho(M_{{2\\mathrm{{D}}}})={rho2d:.4f},\\;N_{{\\mathrm{{UHP}}}}=0$",
         transform=ax2.transAxes,
-        fontsize=5.65,
+        fontsize=5.25,
         va="bottom",
         ha="center",
         color="#1e293b",
@@ -361,13 +385,14 @@ def fig3_qcqp_monotonic_atlas() -> None:
     ax1.fill_between(mods, a_ref, b_p0, color="#bfdbfe", alpha=0.38)
 
     ax1.annotate(
-        r"Gap $1.01\times$",
+        r"Gap $1.01\times$ ($\approx B_{\mathrm{LTI}}$)",
         xy=(0.10, 0.470),
-        xytext=(0.12, 0.548),
-        fontsize=6.4,
+        xytext=(0.105, 0.568),
+        fontsize=6.0,
         color=NAVY,
         fontweight="bold",
-        arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.8),
+        bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#93c5fd", lw=0.5),
+        arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.75),
     )
 
     # Place badge cleanly BELOW A_bg = 0.4625 so it touches zero curves
@@ -410,10 +435,10 @@ def fig3_qcqp_monotonic_atlas() -> None:
     ax2.fill_between(dc_vals, a2_ref, b2_p0, color="#bfdbfe", alpha=0.38)
 
     ax2.annotate(
-        r"$1.000\times$ exact",
+        r"$1.0002\times$ ($\approx B_{\mathrm{LTI}}$)",
         xy=(0.30, 0.712),
-        xytext=(0.35, 0.674),
-        fontsize=6.3,
+        xytext=(0.34, 0.668),
+        fontsize=6.1,
         color=NAVY,
         fontweight="bold",
         arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.75),
@@ -512,7 +537,7 @@ def fig4_lean4_certification() -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(cats, fontsize=7.0)
     ax1.set_ylabel(r"Weighted absorption bound / design")
-    ax1.set_title(r"(a) Exact-Rational Lean 4 QCQP Certificates")
+    ax1.set_title(r"(a) Exact-Rational Lean 4 QCQP Certificates (Compact)")
     ax1.set_ylim(0.0, 1.18)
     ax1.grid(True, axis="y")
     ax1.legend(loc="upper right", fontsize=5.8, handlelength=1.25, frameon=True)
@@ -539,7 +564,7 @@ def fig4_lean4_certification() -> None:
 
     ax2.scatter([640], [lyap["rho_true_fp64"]], s=58, facecolors="none", edgecolors=NAVY, lw=1.5, zorder=5)
     ax2.annotate(
-        f"Exported ($k=640$)\n$\\rho={lyap['rho_true_fp64']:.4f}$",
+        f"Exported $M_{{640}}$\n$\\rho={lyap['rho_true_fp64']:.4f}$",
         xy=(640, lyap["rho_true_fp64"]),
         xytext=(240, 0.42),
         fontsize=6.2,

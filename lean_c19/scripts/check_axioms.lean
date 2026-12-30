@@ -23,8 +23,8 @@ Every single theorem MUST depend exclusively on `[propext, Classical.choice, Quo
 #print axioms EMFloquetCert.floquet_stability_decouples_harmonics
 #print axioms EMFloquetCert.dc_magnetic_flux_const_and_mu_eff
 #print axioms EMFloquetCert.low_freq_faraday_pec_S00_deriv
-#print axioms EMFloquetCert.nonmagnetic_mu_eff_eq_one
-#print axioms EMFloquetCert.modulated_mu_eff_le_arith_mean
+#print axioms EMFloquetCert.harmonicMean_unit_permeability
+#print axioms EMFloquetCert.harmonicMean_le_and_lt_arithMean
 #print axioms EMFloquetCert.blaschke_norm_eq_one_on_real
 #print axioms EMFloquetCert.blaschke_norm_lt_one_uhp
 #print axioms EMFloquetCert.blaschke_log_deriv_im_pos

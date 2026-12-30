@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# End-to-end CPU-only verification script for spacetime-em-floquet-bounds (v1.0.0).
-# Works at the root of the standalone repository (./verify_all.sh),
-# inside release/ (release/verify_all.sh), or inside the monorepo
-# (campaigns/c19_spacetime_rozanov/release/verify_all.sh).
+# End-to-end CPU-only verification script for spacetime-em-floquet-bounds (v1.0.1).
+# Works both at the root of the standalone public repository and inside
+# campaigns/c19_spacetime_rozanov/release/ in the development monorepo.
+#
+# Prerequisites:
+#   - Python 3.12+ with numpy, scipy, matplotlib (`pip install -r requirements.txt`)
+#   - Lean 4 toolchain manager `elan` (https://github.com/leanprover/elan) for Lean 4.36.0
+# Runtime: ~30 s after first-time Mathlib cache setup (`lake exe cache get` runs
+# automatically if `.lake/packages/mathlib/.lake/build` is missing).
 set -euo pipefail
 
 export CUDA_VISIBLE_DEVICES=""
@@ -11,13 +16,13 @@ export OMP_NUM_THREADS=1
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Locate campaign directory and Lean directory cleanly (root, release/, or monorepo layout)
-if [ -f "$SCRIPT_DIR/../run_referee_p0_audits.py" ]; then
-  CAMPAIGN_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-  REPO_ROOT="$(cd "$CAMPAIGN_DIR/../.." && pwd)"
-elif [ -d "$SCRIPT_DIR/campaigns/c19_spacetime_rozanov" ]; then
+# Locate campaign directory and Lean directory cleanly (standalone root or monorepo layout)
+if [ -f "$SCRIPT_DIR/campaigns/c19_spacetime_rozanov/run_referee_p0_audits.py" ]; then
   REPO_ROOT="$SCRIPT_DIR"
   CAMPAIGN_DIR="$REPO_ROOT/campaigns/c19_spacetime_rozanov"
+elif [ -f "$SCRIPT_DIR/../run_referee_p0_audits.py" ]; then
+  CAMPAIGN_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+  REPO_ROOT="$(cd "$CAMPAIGN_DIR/../.." && pwd)"
 else
   REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
   CAMPAIGN_DIR="$REPO_ROOT/campaigns/c19_spacetime_rozanov"
@@ -45,7 +50,7 @@ if [ -z "$PYTHON_BIN" ]; then
   fi
 fi
 
-# Resolve lake on PATH (optional ELAN_HOME override)
+# Resolve lake on PATH (requires `elan`; supports optional ELAN_HOME override)
 if ! command -v lake >/dev/null 2>&1; then
   if [ -n "${ELAN_HOME:-}" ] && [ -x "$ELAN_HOME/bin/lake" ]; then
     export PATH="$ELAN_HOME/bin:$PATH"
@@ -55,20 +60,20 @@ if ! command -v lake >/dev/null 2>&1; then
 fi
 
 echo "=================================================================="
-echo "  spacetime-em-floquet-bounds v1.0.0 — End-to-End CPU Verification"
+echo "  spacetime-em-floquet-bounds v1.0.1 — End-to-End CPU Verification"
 echo "  Python:   $PYTHON_BIN"
 echo "  Campaign: $CAMPAIGN_DIR"
 echo "  Lean dir: $LEAN_DIR"
 echo "=================================================================="
 
 echo ""
-echo "[1/4] Running Referee P0 Physics, Sub-Threshold Gain & 16-Phase Audit (~17s)..."
+echo "[1/4] Running Physics, Sub-Threshold Gain & 16-Phase Pulse Audit (~17s)..."
 "$PYTHON_BIN" "$CAMPAIGN_DIR/run_referee_p0_audits.py"
 
 echo ""
-echo "[2/4] Auditing JSON Monotonicity, Gate 4, Zero-Quantization Defect & Report Sync..."
+echo "[2/4] Auditing JSON Monotonicity, Gate 4, n_t=4 DFT Residual & Relative Paths..."
 "$PYTHON_BIN" - "$CAMPAIGN_DIR" <<'PY'
-import json, math, sys
+import json, sys
 from pathlib import Path
 
 cdir = Path(sys.argv[1])
@@ -115,7 +120,7 @@ assert abs(flag["G_eff"] - 1.0) < 1e-12
 assert flag["eta_bf_0_vs_port_pi"] > 1.68 and flag["eta_bf_tot_vs_port_pi"] > 1.18
 assert flag["eta_roz_0_cw"] <= 1.0
 
-# Lean 4 export exact zero quantization defect + relative paths check
+# Lean 4 export n_t=4 DFT residual (< 1e-13) + relative paths check
 fq = w3["floquet_qcqp_cert"]
 assert fq["n_t"] == 4 and fq["max_coeff_quant_err"] < 1e-12 and fq["max_eq_bg_err"] < 1e-13
 for k in ("static_lti_cert", "floquet_qcqp_cert", "chordal_clique_cert", "lyapunov_champion_cert"):
@@ -123,8 +128,8 @@ for k in ("static_lti_cert", "floquet_qcqp_cert", "chordal_clique_cert", "lyapun
 ly = w3["lyapunov_champion_cert"]
 assert ly["k_steps"] == 640 and ly["delta_exact"] < ly["delta_cert"] and ly["rho_rig_cert_bound"] < 1.0
 
-print("  PASS: Gate 0, P0 audits, 1D/2D QCQP strict monotonicity (0% violations),")
-print("        2D 10x 3-harmonic metagrating, exact n_t=4 zero-defect & relative paths.")
+print("  PASS: Gate 0, physics audits, 1D/2D QCQP strict monotonicity (0% violations),")
+print("        2D 10x 3-harmonic metagrating, n_t=4 DFT residual (<1e-13) & relative paths.")
 PY
 
 echo ""
@@ -137,7 +142,6 @@ lean_dir = Path(sys.argv[1])
 forbidden = re.compile(r"\b(sorry|admit|native_decide|implemented_by|unsafe)\b|^\s*axiom\b", re.MULTILINE)
 
 def strip_lean_comments(src: str) -> str:
-    # Remove nested /- ... -/ block comments and -- line comments
     out, i, depth, n = [], 0, 0, len(src)
     while i < n:
         if depth == 0 and src[i:i+2] == "--":
@@ -170,11 +174,15 @@ PY
 echo ""
 echo "[4/4] Running Standalone Lean 4.36.0 Kernel Build & 43-Theorem Axiom Audit..."
 if ! command -v lake >/dev/null 2>&1; then
-  echo "ERROR: 'lake' not found on PATH (set ELAN_HOME or install elan)." >&2
+  echo "ERROR: 'lake' not found on PATH. Install elan (https://github.com/leanprover/elan) or set ELAN_HOME." >&2
   exit 1
 fi
 (
   cd "$LEAN_DIR"
+  if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
+    echo "  Mathlib prebuilt cache not found; fetching via 'lake exe cache get' (first-time setup)..."
+    lake exe cache get
+  fi
   lake build
   AXIOM_OUT="$(lake env lean scripts/check_axioms.lean 2>&1)"
   "$PYTHON_BIN" - "$AXIOM_OUT" <<'PY'

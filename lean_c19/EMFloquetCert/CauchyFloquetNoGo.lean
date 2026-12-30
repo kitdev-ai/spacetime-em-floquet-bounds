@@ -17,7 +17,7 @@ Campaign 19 Section 2.1 Cauchy–Floquet Non-Magnetic CW No-Go Theorem:
      telescoping (`S₀₀(0) = -1`, `S₀₀'(0) = -2 i d μ_eff`, `-Im(S₀₀'(0)) / (2 d) = μ_eff`).
   2. Algebraic decoupling of non-DC Floquet harmonics (`E_⊥ = 0`) given injectivity of the
      homogeneous non-DC operator `A_⊥`.
-  3. Exact harmonic-vs-arithmetic mean inequalities (`H(c) ≤ A(c)`, strict `<` for non-constant `c`),
+  3. Exact harmonic-vs-arithmetic mean inequalities (`H(c) ≤ A(c)`, strict `<` for non-constant),
      and the fast-modulation / constant-flux homogenization limit (`Ω d → ∞`) for modulated `μ(t)`.
   4. Exact complex algebra of UHP Blaschke factors (`‖B_z(ω)‖ = 1` on `ℝ`, `< 1` on UHP,
      wavelength penalty `(π / d) |Im(2π / z)| = (2π² / d) Im(z) / |z|² > 0`), the upper bound
@@ -25,13 +25,19 @@ Campaign 19 Section 2.1 Cauchy–Floquet Non-Magnetic CW No-Go Theorem:
   5. Lebesgue `MeasureTheory.setIntegral` finite-band monotonicity (`I_tot(B) ≤ I₀(B) ≤ I₀^full`)
      under the explicit **no-out-of-band-gain hypothesis** `0 < ‖S₀₀(λ)‖ ≤ 1` on `(0, ∞)`.
   6. End-to-end syntactic wiring `(a) → (b) → (c)` in `cauchy_floquet_nonmagnetic_cw_nogo`, where
-     the discrete Faraday/PEC/Floquet lemma feeds `-Im(S₀₀'(0)) / (2 d) = 1` directly into the
-     Cauchy–Blaschke sum rule and Lebesgue finite-band hierarchy.
+     the discrete Faraday/PEC lemma (with `μ = 1` passed into `hFaraday1`) feeds
+     `-Im(S₀₀'(0)) / (2 d) = 1` into the Cauchy–Blaschke premise `hCauchy` and Lebesgue
+     finite-band hierarchy. Note that `E_perp = 0` (from `hStable`, `hSysPerp`) is proved
+     independently in the output tuple (DC harmonic decoupling) rather than consumed downstream.
   7. Exact separation between the fast-modulation constant-flux Rozanov contraction (`η_Roz < 1`)
      and the CW Bode–Fano reactance enlargement (`η_BF > 1`, `η_Roz * η_BF = 1`).
 - **What is modeled as an explicit premise (NOT re-proved from Mathlib PDE/complex analysis):**
   1. `hCauchy`: the complex-analytic Cauchy / Poisson–Jensen Blaschke integral identity relating
      `(1/d) ∫_{(0,∞)} ln(1/‖S₀₀(λ)‖) dλ` to `2π² (-Im(S₀₀'(0))/(2d)) - (π/d) ∑ |Im(2π/z)|`.
+     Here `S₀₀ : ℝ → ℂ` is evaluated on wavelengths `λ ∈ (0, ∞)`, whereas `S₀₀_0, S₀₀_d0 : ℂ`
+     represent the frequency-domain DC value and derivative `S_freq(0), S_freq'(0)` linked to
+     `S₀₀` solely via `hCauchy` (no `HasDerivAt` link is formalized, and `zeros` is a finite list
+     modeling Blaschke zeros without a singular inner factor).
   2. `hStable : Function.Injective A_perp`: invertibility of the homogeneous non-DC Floquet
      Maxwell operator at `ω₀ = 0` (guaranteed physically by `ρ(M) < 1`).
   3. `hNoGain : ∀ lam > 0, 0 < ‖S₀₀ lam‖ ∧ ‖S₀₀ lam‖ ≤ 1`: passive scattering (no parametric
@@ -45,7 +51,8 @@ Campaign 19 Section 2.1 Cauchy–Floquet Non-Magnetic CW No-Go Theorem:
      `μ_eff = ⟨μ(t)⁻¹⟩⁻¹` holds ONLY in the **fast-modulation / constant-flux homogenization
      limit (`Ω d → ∞`)** where `B(t) = B₀` is time-independent. At finite `Ω`, DC magnetic
      field `H₀ = 2` sources nonzero AC electric harmonics via `i n Ω μ_n H₀ ≠ 0`, and
-     `μ_eff(Ω)` interpolates continuously from `μ_bar` (`Ω d → 0`) toward `⟨μ⁻¹⟩⁻¹` (`Ω d → ∞`).
+     `μ_eff(Ω)` exhibits non-monotonic interpolation from `μ_bar` (`Ω d → 0`), dipping below
+     `⟨μ⁻¹⟩⁻¹` at intermediate `Ω d` before approaching `⟨μ⁻¹⟩⁻¹` as `Ω d → ∞`.
 
 Zero `sorry`, zero custom `axiom`, zero `native_decide`.
 -/
@@ -335,19 +342,19 @@ theorem low_freq_faraday_pec_S00_deriv {nx : ℕ} (hnx : 0 < nx) {d μ_eff : ℝ
   have hd_ne : (2 * d : ℝ) ≠ 0 := by positivity
   field_simp [hd_ne]
 
-/-- **Corollary (a.5) — Non-Magnetic Invariance (`μ_eff = 1`, All Finite `Ω`):**
-    Any Floquet-stable, local, non-bianisotropic, non-magnetic (`μ ≡ 1`, damped Drude `γ > 0`)
-    PEC-backed periodic slab has `μ_n = 0` for all `n ≠ 0`, so `H₀ = 2` sources zero AC electric
-    harmonics at `ω₀ = 0` and `μ_eff = 1` holds identically for all finite modulation frequencies `Ω`. -/
-theorem nonmagnetic_mu_eff_eq_one {N : ℕ} (hN : 0 < N) :
+/-- **Lemma (a.5) — Unit-Sample Harmonic Mean Identity:**
+    Purely algebraic identity: for constant unit samples `fun _ => 1`, `harmonicMean` equals `1`.
+    In `cauchy_floquet_nonmagnetic_cw_nogo`, the physical non-magnetic assumption `μ ≡ 1` is
+    passed explicitly into `hFaraday1` (it is not re-derived from continuum Maxwell PDEs here). -/
+theorem harmonicMean_unit_permeability {N : ℕ} (hN : 0 < N) :
     harmonicMean (fun _ : Fin N => (1 : ℝ)) = 1 :=
   harmonicMean_const_one hN
 
-/-- **Corollary (a.6) — Fast-Modulation Constant-Flux Permeability Contraction (`Ω d → ∞`):**
-    In the fast-modulation constant-flux homogenization limit (`Ω d → ∞`), the effective
-    permeability `μ_eff^∞ = harmonicMean μ` cannot exceed the quasistatic (`Ω d → 0`)
-    time-average `μ_bar = arithMean μ`, and is strictly smaller whenever `μ` is non-constant. -/
-theorem modulated_mu_eff_le_arith_mean {N : ℕ} (hN : 0 < N) {μ : Fin N → ℝ} (hμ : ∀ k, 0 < μ k) :
+/-- **Lemma (a.6) — Discrete Harmonic-vs-Arithmetic Mean Inequality:**
+    For positive periodic samples `μ : Fin N → ℝ`, `harmonicMean μ ≤ arithMean μ`, with strict
+    inequality whenever `μ` is non-constant (governing the `Ω d → ∞` constant-flux limit). -/
+theorem harmonicMean_le_and_lt_arithMean {N : ℕ} (hN : 0 < N) {μ : Fin N → ℝ}
+    (hμ : ∀ k, 0 < μ k) :
     harmonicMean μ ≤ arithMean μ ∧
     ((∃ j k : Fin N, μ j ≠ μ k) → harmonicMean μ < arithMean μ) :=
   ⟨harmonicMean_le_arithMean hN hμ, fun hnc => harmonicMean_lt_arithMean_of_nonconst hN hμ hnc⟩
@@ -584,7 +591,7 @@ theorem cauchy_floquet_nonmagnetic_cw_nogo
     (1 / d) * ∫ lam in B, Real.log (1 / R_tot lam) ≤
       (1 / d) * ∫ lam in B, Real.log (1 / ‖S₀₀ lam‖) ∧
     (1 / d) * ∫ lam in B, Real.log (1 / ‖S₀₀ lam‖) ≤ 2 * Real.pi ^ 2 := by
-  -- Stage (a): DC Faraday + PEC -> E₀ ≡ 0 -> Floquet decoupling E_⊥ = 0 -> μ_eff = -Im(S₀₀'(0))/(2d) = 1
+  -- Stage (a): DC Faraday + PEC -> E₀ ≡ 0 -> Floquet decoupling E_⊥ = 0 -> μ_eff = 1
   have hE0_fun : E₀ = 0 := funext (dc_faraday_pec_forces_zero_E E₀ hFaraday0 hPEC0)
   have hEperp : E_perp = 0 :=
     floquet_stability_decouples_harmonics A_perp C_coup hStable hSysPerp hE0_fun
@@ -644,7 +651,8 @@ theorem cauchy_floquet_modulated_mu_nogo {N nx : ℕ} (hN : 0 < N) (hnx : 0 < nx
     hFaraday0 hPEC0 hRadE hRadH hAmpere0 hFaraday1 hPEC1 hRadEd
   have hMuEq : -(S₀₀_d0.im) / (2 * d) = harmonicMean μ := hLowFreq.2.2
   have hFull_le :
-      (1 / d) * ∫ lam in Set.Ioi (0 : ℝ), Real.log (1 / ‖S₀₀ lam‖) ≤ 2 * Real.pi ^ 2 * harmonicMean μ := by
+      (1 / d) * ∫ lam in Set.Ioi (0 : ℝ), Real.log (1 / ‖S₀₀ lam‖) ≤
+        2 * Real.pi ^ 2 * harmonicMean μ := by
     have hcb := cauchy_blaschke_upper_bound hd zeros hzeros hCauchy
     rwa [hMuEq] at hcb
   have hhier := cw_finite_band_hierarchy hd B hB_meas hB_sub S₀₀ R_tot hNoGain hsideband

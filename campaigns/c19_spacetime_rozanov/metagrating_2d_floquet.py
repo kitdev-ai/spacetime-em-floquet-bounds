@@ -1659,7 +1659,7 @@ def main() -> None:
         f"    UHP Pole Winding: N_UHP={uhp['N_UHP']} (winding={uhp['winding_float']:+.4f}, PASS={uhp['passed']})"
     )
 
-    # 3. Coupled Floquet-Mode / Quasi-Static Evanescent-Admittance CN Time-Domain Verifier (IEEE 1597.1 FSV)
+    # 3. Coupled Floquet-Mode / Quasi-Static Evanescent-Admittance CN Time-Domain Verifier (FSV-like GDM)
     w_probes = np.geomspace(0.4, 8.0, 12)
     P_slot, ky = champ.build_slot_projection()
     T_f = champ.build_temporal_toeplitz(16)

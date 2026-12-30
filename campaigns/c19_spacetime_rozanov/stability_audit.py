@@ -3,7 +3,7 @@
 
 """Campaign 19 — Five-Layer Referee-Proof Floquet Stability & Cross-Validation Suite.
 
-Implements all 5 layers of Blueprint 03 Section 5.4 & Section 7:
+Implements the 5-layer Floquet stability and cross-solver verification suite:
   1. Exact 1-period inhomogeneous Floquet monodromy matrix M(T) (including optional
      Drude-Lorentz auxiliary currents) -> exact spectral radius rho(M) <= 0.95 +
      discrete Lyapunov witness P satisfying rho_cert^2 * P - M^T P M = I > 0.
@@ -13,7 +13,7 @@ Implements all 5 layers of Blueprint 03 Section 5.4 & Section 7:
      + 1,000-cycle continuous BIBO white-noise stability audit.
   4. Machine-precision (< 1e-11) frequency-domain & time-domain energy conservation.
   5. 3-way cross-solver agreement (Floquet FDFD vs. CN-Yee FDTD vs. 4th-order SBP-RK4)
-     with IEEE 1597.1 FSV GDM < 0.05.
+     with FSV-like GDM < 0.05.
 """
 
 from __future__ import annotations

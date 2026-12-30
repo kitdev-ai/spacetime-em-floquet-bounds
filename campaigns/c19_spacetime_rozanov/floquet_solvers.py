@@ -1072,14 +1072,17 @@ def extract_cw_scattering_sbp_rk4(
 
 
 # ---------------------------------------------------------------------------
-# IEEE 1597.1 Feature Selective Validation (FSV) Metric
+# FSV-Like Spectral Validation Metric (ADM, FDM, GDM; 40% FFT Breakpoint)
 # ---------------------------------------------------------------------------
 
 
-def compute_ieee_fsv(y1: np.ndarray, y2: np.ndarray) -> dict[str, float]:
-    """Compute IEEE 1597.1 FSV metrics (ADM, FDM, GDM) between two 1D spectra.
+def compute_fsv_like(y1: np.ndarray, y2: np.ndarray) -> dict[str, float]:
+    """Compute an FSV-like spectral discrepancy metric (ADM, FDM, GDM) between two 1D spectra.
 
-    GDM < 0.05 is 'Ideal/Excellent' (< 0.1 is 'Excellent', < 0.2 is 'Very Good').
+    Inspired by IEEE 1597.1 Feature Selective Validation (FSV), using a fixed 40% FFT
+    low/high-frequency split and normalized finite-difference derivatives (not a literal
+    implementation of the IEEE 1597.1 energy-breakpoint algorithm).
+    GDM < 0.05 indicates tight agreement across both amplitude and local slope/curvature.
     """
     y1 = np.asarray(y1, dtype=np.float64)
     y2 = np.asarray(y2, dtype=np.float64)
@@ -1128,3 +1131,7 @@ def compute_ieee_fsv(y1: np.ndarray, y2: np.ndarray) -> dict[str, float]:
         "max_abs_diff": max_abs_diff,
         "rel_l2": rel_l2,
     }
+
+
+# Backwards-compatible alias for scripts importing the previous name
+compute_ieee_fsv = compute_fsv_like

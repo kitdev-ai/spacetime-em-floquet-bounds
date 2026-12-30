@@ -1,23 +1,23 @@
 # Copyright 2026 EM Discovery Lab Contributors
 # Licensed under the Apache License, Version 2.0
 
-"""Campaign 19 — Referee P0 Physics & Numerical Audits (100% CPU-Only).
+"""Physics & Numerical Audits for Spacetime-Modulated EM Absorbers (100% CPU-Only).
 
-Produces reproducible, exact machine-verified JSON data (`results/referee_p0_audits.json`) for:
-  1. P0 #1: Finite-Omega modulated permeability mu(t) = 2(1 + 0.6 cos(Omega t)) interpolation
-     from arithmetic mean mu_bar = 2.0 (Omega*d -> 0) down toward harmonic mean <mu^-1>^-1 = 1.6
+Produces reproducible JSON data (`results/referee_p0_audits.json`) for:
+  1. Finite-Omega modulated permeability mu(t) = 2(1 + 0.6 cos(Omega t)) non-monotonic interpolation
+     from arithmetic mean mu_bar = 2.0 (Omega*d -> 0) toward harmonic mean <mu^-1>^-1 = 1.6
      (Omega*d -> inf), contrasted with exact mu_eff === 1.0000000 for non-magnetic mu === 1 at all Omega.
-  2. P0 #2: Explicit sub-threshold parametric reflection gain counterexample (|S_00| > 1 while
+  2. Explicit sub-threshold parametric reflection gain counterexample (|S_00| > 1 while
      strictly Floquet-stable rho(M) < 1, N_UHP = 0), proving that passive scattering |S_00| <= 1
      on R is an independent hypothesis not implied by eps(x,t) > 0, sigma >= 0, rho(M) < 1.
-  3. P0 #5b: Clean Wave 1 Table 2.2 / 2.3 audit:
+  3. Wave 1 wide/narrow band separation, monodromy k_steps convergence, and finite-Omega 3A-hi check:
        - Separate WIDE-band [0.05, 40.0] vs NARROW-band [0.4, 4.0] metrics (I_0, I_tot, I_ohm,
          w_pump, beta_oob, AND static unmodulated twin) for Champion 1A and Champion 1B;
-       - Converged CN monodromy check across k_steps in {64, 80, 320, 640, 1280} for all
+       - CN monodromy convergence across k_steps in {64, 80, 320, 640, 1280} for all
          Wave 1 champions (1A, 1B, 2A, 2P);
        - Finite-Omega Floquet harmonic-balance + independent RK4 ODE verification for 3A-hi
          (M = 0.95, 39x ratio) vs adiabatic Omega -> 0 formula.
-  4. P0 #6: Full Regime 2 purely resistive zero-pump pulse arrival-phase sweep (16 phases in [0, T),
+  4. Full Regime 2 purely resistive zero-pump pulse arrival-phase sweep (16 phases in [0, T),
      highlighting 0, T/4, T/2, 3T/4 and exact phase average) + spectral-wing |R_eff| > 1 audit
      across cutoffs {10%, 1%, 0.1%} and wideband [0.15, 20.0].
 """
@@ -55,7 +55,7 @@ RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 
 # ---------------------------------------------------------------------------
-# 1. P0 #1: Finite-Omega Modulated Permeability mu(t) Interpolation
+# 1. Finite-Omega Modulated Permeability mu(t) Non-Monotonic Interpolation
 # ---------------------------------------------------------------------------
 
 
@@ -182,7 +182,7 @@ def audit_p0_1_modulated_mu() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 2. P0 #2: Sub-Threshold Parametric Reflection Gain (|S_00| > 1 with rho(M) < 1)
+# 2. Sub-Threshold Parametric Reflection Gain (|S_00| > 1 with rho(M) < 1)
 # ---------------------------------------------------------------------------
 
 
@@ -222,7 +222,7 @@ def audit_p0_2_subthreshold_gain() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 3. P0 #5b: Wave 1 Table 2.2/2.3 Cleanup, Converged Monodromy & 3A-hi Finite-Omega
+# 3. Wave 1 Band Separation, Monodromy Convergence & 3A-hi Finite-Omega Check
 # ---------------------------------------------------------------------------
 
 
@@ -417,7 +417,7 @@ def audit_p0_5b_wave1_cleanup() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 4. P0 #6: Regime 2 Purely Resistive Zero-Pump Pulse Arrival-Phase Sweep & Wings
+# 4. Regime 2 Purely Resistive Zero-Pump Pulse Arrival-Phase Sweep & Wings
 # ---------------------------------------------------------------------------
 
 
@@ -551,19 +551,19 @@ def audit_p0_6_regime2_phase_and_wings() -> dict[str, Any]:
 
 def main() -> None:
     t0 = time.perf_counter()
-    print("=== Campaign 19 — Referee P0 Physics & Numerical Audits ===")
+    print("=== Spacetime-EM Physics & Numerical Audits ===")
 
-    print("\n[1/4] P0 #1: Modulated mu(t) finite-Omega interpolation vs non-magnetic mu === 1...")
+    print("\n[1/4] Modulated mu(t) finite-Omega non-monotonic interpolation vs non-magnetic mu === 1...")
     p0_1 = audit_p0_1_modulated_mu()
     for r in p0_1["modulated_mu_sweep"]:
         print(f"  Omega={r['Omega']:6.2f} (Omega*d={r['Omega_d']:5.2f}): mu_eff={r['mu_eff']:.6f}, ||E_perp(DC)||={r['e_perp_dc_norm']:.3e}")
     print(f"  Non-magnetic mu===1 max |mu_eff - 1| = {max(abs(r['mu_eff']-1.0) for r in p0_1['nonmagnetic_mu1_sweep']):.2e}")
 
-    print("\n[2/4] P0 #2: Sub-threshold parametric reflection gain counterexample...")
+    print("\n[2/4] Sub-threshold parametric reflection gain counterexample...")
     p0_2 = audit_p0_2_subthreshold_gain()
     print(f"  rho(M)={p0_2['rho_M_k640']:.4f}, N_UHP={p0_2['N_UHP']}, max|S_00|={p0_2['max_abs_S00']:.4f} at omega={p0_2['omega_at_max_S00']:.3f}")
 
-    print("\n[3/4] P0 #5b: Wave 1 wide/narrow separation, converged monodromy, 3A-hi finite-Omega...")
+    print("\n[3/4] Wave 1 wide/narrow separation, monodromy convergence, 3A-hi finite-Omega...")
     p0_5b = audit_p0_5b_wave1_cleanup()
     for k, v in p0_5b["champions_band_audit"].items():
         n = v["narrow_band_0.4_4.0"]
@@ -577,7 +577,7 @@ def main() -> None:
           f"I_BF_tot={r3['I_bf_tot']:.3f} ({r3['eta_bf_tot']:.3f}x), I_BF_ohm={r3['I_bf_ohm']:.3f} ({r3['eta_bf_ohm']:.3f}x), "
           f"HB-vs-RK4 GDM=({r3['fsv_hb_rk4_r00_GDM']:.5f}, {r3['fsv_hb_rk4_rtot_GDM']:.5f}), bal={r3['max_balance_err']:.2e}")
 
-    print("\n[4/4] P0 #6: Regime 2 purely resistive pulse arrival-phase sweep & spectral wings...")
+    print("\n[4/4] Regime 2 purely resistive pulse arrival-phase sweep & spectral wings...")
     p0_6 = audit_p0_6_regime2_phase_and_wings()
     print(f"  Peak={p0_6['I_pulse_peak']:.3f} ({p0_6['eta_pulse_peak']:.3f}x), Min={p0_6['I_pulse_min']:.3f} ({p0_6['eta_pulse_min']:.3f}x), "
           f"Phase-Avg={p0_6['I_pulse_phase_avg']:.3f} ({p0_6['eta_pulse_phase_avg']:.3f}x), CW I0={p0_6['cw_I_0']:.3f} ({p0_6['cw_eta_0']:.3f}x)")
@@ -596,7 +596,7 @@ def main() -> None:
     }
     out_path = RESULTS_DIR / "referee_p0_audits.json"
     out_path.write_text(json.dumps(out, indent=2))
-    print(f"\n=== REFEREE P0 AUDITS COMPLETE ({out['elapsed_s']}s) -> {out_path} ===")
+    print(f"\n=== PHYSICS & NUMERICAL AUDITS COMPLETE ({out['elapsed_s']}s) -> {out_path} ===")
 
 
 if __name__ == "__main__":

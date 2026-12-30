@@ -1,0 +1,427 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% =============================================================================
+% Standard arXiv-compatible packages (zero exotic dependencies)
+% =============================================================================
+\usepackage[margin=0.60in, top=0.62in, bottom=0.64in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{caption}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% =============================================================================
+% Optional: add full author surname, affiliation, and email here before arXiv upload
+% =============================================================================
+\newcommand{\PaperAuthor}{Mohit (kitdev-ai)}
+\newcommand{\PaperAffil}{Independent Research / EM Discovery Lab}
+\newcommand{\PaperRelease}{v1.0.1}
+\newcommand{\PaperRepo}{\url{https://github.com/kitdev-ai/spacetime-em-floquet-bounds}}
+\newcommand{\PaperShowcase}{\url{https://floquet.pages.dev/}}
+
+% Compact PRL/Optica+ITP proposition & identifier styling
+\newtheorem{proposition}{Proposition}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\columnsep}{13pt}
+\setlist[itemize]{leftmargin=1.25em, itemsep=1.5pt, topsep=2.5pt}
+\setlist[enumerate]{leftmargin=1.35em, itemsep=1.5pt, topsep=2.5pt}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\eqop}{\operatorname{eq}}
+% Breakable monospace identifier macro for 2-column Lean/code names (zero overfull boxes)
+\newcommand{\lean}[1]{{\footnotesize\nolinkurl{#1}}}
+\newcommand{\code}[1]{{\footnotesize\nolinkurl{#1}}}
+
+% =============================================================================
+\title{\vspace{-1.4em}\Large\bfseries Spacetime-Modulated Electromagnetic Absorbers Beyond Classical Bounds: Conditional Cauchy--Floquet Limits, Sparse Floquet-QCQP Duals, and Lean-Checked Certificates}
+\author{\normalsize \PaperAuthor \\ \small\itshape \PaperAffil}
+\date{\small December 30, 2026 \quad$\cdot$\quad Release \code{\PaperRelease} \quad$\cdot$\quad \PaperRepo \quad$\cdot$\quad \PaperShowcase}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}
+\noindent
+Time-varying electromagnetic media challenge classical LTI bandwidth bounds---Rozanov ($I_{\mathrm{Roz}} \le 2\pi^2$) and Bode--Fano ($I_{\mathrm{BF}} \le \pi/C$)---yet beyond-limit claims often conflate continuous-wave (CW) scattering with pulsed effective reflection or omit gain and stability checks. We present a CPU-reproducible analytical, multi-solver, convex-duality, and Lean~4.36.0 framework clarifying when periodic modulation can and cannot beat classical bounds. First, we prove a conditional Cauchy--Floquet CW ceiling for 1D non-magnetic ($\mu \equiv 1$), local, damped-Drude PEC-backed slabs: DC Faraday integration gives $\mu_{\mathrm{eff}} \equiv 1$ at all finite $\Omega$ (err $\le 1.06\times 10^{-9}$), while modulated $\mu(t)$ interpolates non-monotonically (dipping to $1.523$ below $1.600$ before approaching $1.600$ as $\Omega d \to \infty$). A stable counterexample ($\rho(M)=0.927, N_{\mathrm{UHP}}=0, \max|S_{00}|=1.1006$) shows passive scattering ($|S_{00}| \le 1$) is an independent hypothesis. Second, across four regimes (FSV-like $\max\mathrm{GDM} \le 0.0206$), we quantify CW cooling, disclose 16-phase pulse synchronization (peak $1.110\times$ vs.\ avg $0.714\times$), and realize the Shlivinski--Hadad ceiling in a lossless-varactor 2D metagrating ($4\times$--$10\times$, $G_{\mathrm{eff}}=1$): at $10\times$, a 3-harmonic drive achieves $1.185\times\pi$ CW total ($+18.4\%$ over sinusoid $1.001\times\pi$; carrier $1.690\times\pi$) while obeying CW Rozanov ($0.992\times$). Third, 1D/2D Floquet-QCQP dual SDPs achieve 0\% monotonicity violations, though no exhibited design exceeds $B_{\mathrm{LTI}}$. Finally, 43 Lean~4.36.0 theorems (\code{0 sorry}, standard axioms) certify compact \lean{Fin 24}/\lean{Fin 8} QCQPs ($n_t=4$ DFT, $E_{\mathrm{bg}}$ residual $1.78\times 10^{-15}$), a $32\times 32$ Lyapunov bound on FP64 $M_{640}$, and a Cauchy--Floquet proof skeleton.
+\end{abstract}
+\vspace{0.7em}
+\end{@twocolumnfalse}
+]
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Fundamental bounds on electromagnetic bandwidth and thickness govern every passive radar absorber, impedance-matching network, and metasurface. For any linear, time-invariant (LTI), causal, passive metal-backed slab of thickness $d$ and static relative permeability $\mu_s$, Rozanov's sum rule~\cite{Rozanov2000} bounds the wavelength-integrated reflectance as
+\begin{equation}
+  I_{\mathrm{Roz}} := \frac{1}{d}\int_0^\infty \ln\!\left(\frac{1}{|r(\lambda)|}\right) d\lambda \le 2\pi^2 \mu_s,
+  \label{eq:rozanov}
+\end{equation}
+while for a lumped shunt load $R_L \parallel C$ driven through a matched line, the Bode--Fano limit~\cite{Bode1945,Fano1950} constrains the frequency-domain integral to $I_{\mathrm{BF}} := \int_0^\infty \ln(1/|r(\omega)|)\,d\omega \le \pi/(R_L C)$. Both bounds follow from applying Cauchy's integral theorem to a reflection coefficient $r(\omega)$ that is holomorphic and contractive ($|r| \le 1$) in the upper half-plane (UHP), combined with its asymptotic behavior at $\omega \to 0$ (Rozanov) or $\omega \to \infty$ (Bode--Fano).
+
+Time-varying and spacetime-modulated media break time-translation invariance, coupling an incident frequency $\omega_0$ to a discrete Floquet harmonic ladder $\omega_n = \omega_0 + n\Omega$ governed by Manley--Rowe power relations~\cite{ManleyRowe1956,Galiffi2022}. Landmark studies have demonstrated temporal switching beyond Bode--Fano for short pulses~\cite{ShlivinskiHadad2018}, broadband pulsed absorption beyond Rozanov in temporally modulated Drude slabs~\cite{HayranMonticone2024}, experimental metasurface absorption beyond Rozanov using a varactor-loaded mushroom metasurface under broadband pulsed excitation~\cite{Wang2026}, and universal harmonic-mean sum rules for periodic linear time-varying (LTV) loads~\cite{ShlivinskiHadad2026}. Parallel advances in convex quadratic-constraint (QCQP) duality for LTI electromagnetism~\cite{KuangMiller2020,Molesky2020,Angeris2021,Chao2022} have yielded shape-independent numerical bounds, yet extensions to coupled-harmonic Floquet systems with parametric pump-power budgets and Lean-checked certificates remain largely unexplored.
+
+Because pulsed effective reflection and CW steady-state scattering obey distinct sum rules, Table~\ref{tab:lit} explicitly situates our results alongside the closest competing works~\cite{ShlivinskiHadad2018,HayranMonticone2024,Wang2026,ShlivinskiHadad2026}. In particular, both Hayran--Monticone~\cite{HayranMonticone2024} and Wang et~al.~\cite{Wang2026} evaluate an input-dependent \emph{pulsed} effective reflection ratio $\Gamma_{\mathrm{eff}}(\omega) = V_{\mathrm{ref}}(\omega)/V_{\mathrm{inc}}(\omega)$ (coherent sum over harmonic channels excited by a broadband pulse); their measured or simulated beyond-Rozanov integrals (\code{40.93} vs.\ \code{19.74} in Ref.~\cite{Wang2026}) therefore do \emph{not} contradict a passive CW carrier ceiling. Likewise, Shlivinski--Hadad~\cite{ShlivinskiHadad2026} already established the harmonic-mean CW ceiling for lumped periodic $R \parallel C(t)$ loads; Section~\ref{sec:2d} below provides a 2D periodic varactor-metagrating numerical realization of that ceiling rather than a new analytical limit.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{0.15\textwidth}p{0.11\textwidth}p{0.20\textwidth}p{0.11\textwidth}p{0.16\textwidth}p{0.20\textwidth}@{}}
+\toprule
+\textbf{Work} & \textbf{Excitation} & \textbf{Reflection Quantity} & \textbf{Band / Domain} & \textbf{Modulated Param.} & \textbf{Key Result / Scope} \\
+\midrule
+Hayran \& Monticone~\cite{HayranMonticone2024} (2024) & Broadband pulse & Input-dependent pulsed effective reflection $R_{\mathrm{eff}}(\omega)$ & Normalized / optical ($d\lambda/d$) & Drude plasma freq.\ $\omega_p(t)$ (non-magnetic) & Beyond-Rozanov pulsed absorption; input-dependent reflection. \\
+\midrule
+Wang et~al.~\cite{Wang2026} (Nov 2026) & Broadband pulse (exp.\ waveguide) & Coherent harmonic-sum pulsed $\Gamma_{\mathrm{eff}}(\omega) = V_{\mathrm{ref}}/V_{\mathrm{inc}}$ & 0.5--1.5~GHz ($d\lambda/d$) & Non-binary varactor capacitance $C(t)$ & Experimental mushroom metasurface: \code{40.93} vs.\ \code{19.74} ($2.07\times$ Rozanov). \\
+\midrule
+Shlivinski \& Hadad~\cite{ShlivinskiHadad2018,ShlivinskiHadad2026} (2018, 2026) & Short pulse (2018); CW LTV (2026) & Carrier $S_{00}$ and total $R_{\mathrm{tot}}$ via Zadeh function & Frequency domain ($d\omega$) & Lumped $R \parallel C(t)$ or $R \parallel L(t)$ & Universal harmonic-mean CW bounds on carrier \& total reflection. \\
+\midrule
+\textbf{This work (\code{v1.0.1})} & CW steady state + 16-phase pulse audit & Carrier $|S_{00}|$, total $R_{\mathrm{tot}}$, Ohmic, and pulsed $R_{\mathrm{eff}}$ side-by-side & Both $d\lambda/d$ and $d\omega$ (normalized) & 1D $\varepsilon(x,t), \sigma(x,t), \mu(t)$; 2D slot $C(t)$ & Conditional CW ceiling ($|S_{00}|\le 1$), 2D realization of~\cite{ShlivinskiHadad2026}, Floquet-QCQP duals, compact Lean~4 certs. \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of closely related time-modulated beyond-bound literature and this work, distinguishing excitation (CW vs.\ pulsed), reflection definition, band, and modulated parameter.}
+\label{tab:lit}
+\end{table*}
+
+In this work (release \code{\PaperRelease}, repository \PaperRepo, interactive explorer \PaperShowcase), we address four recurring pitfalls---metric conflation, pulse synchronization vs.\ CW steady state, unrealizable modulation swings / denominator gaming, and unconverged stability or dual-bound artifacts:
+\begin{itemize}
+  \item We state and prove \textbf{Proposition~\ref{prop:nogo}} (Section~\ref{sec:nogo}), a conditional Cauchy--Floquet CW ceiling for 1D non-magnetic ($\mu \equiv 1$) slabs, clarifying finite-$\Omega$ non-monotonic $\mu(t)$ homogenization and proving by counterexample that $|S_{00}| \le 1$ on $\RR$ is an independent hypothesis.
+  \item We cross-validate four physical regimes across three solvers (FSV-like $\max\mathrm{GDM} \le 0.0206$) and a 5-layer stability audit, quantifying CW parametric cooling and 16-phase pulse synchronization (Section~\ref{sec:nogo}).
+  \item We present a 2D periodic lossless-varactor metagrating realization of the Shlivinski--Hadad ceiling at $C_{\max}/C_{\min} \in \{4\times, 6\times, 10\times\}$ ($G_{\mathrm{eff}} = 1.0$), showing that at $10\times$ a smooth 3-harmonic waveform reaches $1.185\times\pi$ on CW all-sideband total reflection ($+18.4\%$ over a pure sinusoid, which barely breaks even at $1.001\times\pi$) while obeying CW Rozanov (Section~\ref{sec:2d}).
+  \item We solve strictly monotonic 1D and 2D sparse Floquet-QCQP dual SDPs (\code{0\%} monotonicity violations), explicitly reporting $A_{\mathrm{verlan,ref}}/B_{\mathrm{LTI}}$ and documenting that no exhibited refined design exceeds the static bound $B_{\mathrm{LTI}}$ (Section~\ref{sec:qcqp}).
+  \item We ship 43 standalone Lean~4.36.0~\cite{deMouraUllrich2021} theorems (\code{0 sorry}, \code{0 native_decide}, standard axioms only) certifying compact \lean{Fin 24}/\lean{Fin 8} QCQP instances ($n_t = 4$ Gaussian-integer DFT, $E_{\mathrm{bg}}$ residual $1.78\times 10^{-15}$), a $32\times 32$ Lyapunov bound on the FP64 \code{k=640} monodromy $M_{640}$, and a candid TCB table (Section~\ref{sec:lean}).
+\end{itemize}
+
+% =============================================================================
+\section{Multi-Solver Verification \& Conditional Cauchy--Floquet Ceiling}
+\label{sec:nogo}
+
+\subsection{Three-Way Solvers and 5-Layer Stability Audit}
+\label{subsec:gate0}
+
+Every 1D spacetime slab ($x \in [0, d]$, PEC at $x = d$, free space at $x < 0$, modulation period $T = 2\pi/\Omega$) is checked across three independent numerical engines (normalized units $c = \varepsilon_0 = \mu_0 = 1$): (1) \textbf{Inhomogeneous Coupled-Harmonic Floquet FDFD} with exact causal radiation boundary condition $H_n(0) = -\sgn(\omega_n) E_n(0)$ including $\omega_n < 0$; (2) \textbf{Exact Energy-Conserving $D$--$B$ Crank--Nicolson (CN) Yee FDTD} (discrete Poynting--Work residual $< 5\times 10^{-15}$); and (3) \textbf{4th-Order Summation-by-Parts Runge--Kutta (SBP-RK4)}. To compare 1D reflection spectra across solvers, we evaluate a custom \textbf{FSV-like GDM} metric (\code{compute_fsv_like} in \code{floquet_solvers.py}) inspired by IEEE~1597.1~\cite{IEEE1597} using a fixed 40\% FFT low/high-frequency split and normalized finite-difference derivatives (not a literal implementation of the IEEE~1597.1 energy-breakpoint algorithm).
+
+Gate~0 validation (\code{results/gate0_verification.json}, Table~\ref{tab:gate0}) confirms 2nd-order spatial convergence against 4-layer analytical Fresnel ($p = 2.00017$, max err $3.44\times 10^{-5}$), lossless traveling-wave Manley--Rowe conservation with active $\omega_n < 0$ sidebands to $4.31\times 10^{-15}$, low-frequency $\mu_{\mathrm{eff}} = 0.9999999$, balance $6.44\times 10^{-15}$, and stability ($\rho(M) = 0.6972$ at $k = 48$, $N_{\mathrm{UHP}} = 0$) on the Hayran--Monticone~\cite{HayranMonticone2024} modulated Drude slab parameters (checking CW stability and $\mu_{\mathrm{eff}}$, \emph{not} reproducing their pulsed beyond-Rozanov number), Shlivinski--Hadad $R \parallel C(t)$ scaling~\cite{ShlivinskiHadad2026}, and 3-way solver agreement at FSV-like $\max\mathrm{GDM} = 0.00241$. Every candidate must pass a mandatory \textbf{5-layer stability audit}: (L1) converged CN Floquet monodromy $\rho(M) < 0.95$; (L2) UHP Nyquist winding $N_{\mathrm{UHP}} = 0$; (L3) 1000-cycle broadband white-noise decay $= 0.0$ and BIBO boundedness; (L4) energy balance $< 10^{-11}$; and (L5) 3-way FSV-like $\max\mathrm{GDM} < 0.05$.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrcrl@{}}
+\toprule
+\textbf{Benchmark / Champion} & \textbf{k=64} & \textbf{k=80} & \textbf{k=320} & \textbf{k=640} & \textbf{k=1280 / Other} & $N_{\mathrm{UHP}}$ & \textbf{Energy Bal.} & \textbf{Key Metric} \\
+\midrule
+Gate~0 1A: 4-Layer Fresnel & --- & --- & --- & --- & --- & 0 & $5.6\times 10^{-14}$ & $p = 2.00017$ \\
+Gate~0 2: Manley--Rowe & --- & --- & --- & --- & --- & 0 & $4.4\times 10^{-15}$ & MR $4.3\times 10^{-15}$ \\
+Gate~0 3A: Drude Params & --- & --- & --- & --- & \code{0.6972} (\code{k=48}) & 0 & $6.4\times 10^{-15}$ & $\mu_{\mathrm{eff}} = 1.0000$ \\
+Gate~0 4: 3-Way Travel. & --- & 0.4852 & --- & --- & --- & 0 & $3.5\times 10^{-15}$ & GDM \code{0.00241} \\
+\midrule
+\code{champion_1a_cw} ($n_x=16$) & 0.5371 & 0.4455 & 0.2050 & \textbf{0.1976} & 0.1957 & 0 & $2.9\times 10^{-15}$ & GDM \code{0.0181} \\
+\code{champion_1b_cw_cool} & 0.2976 & 0.2210 & 0.1419 & \textbf{0.1358} & 0.1340 & 0 & $1.7\times 10^{-15}$ & GDM \code{0.0206} \\
+\code{champion_2p_resist} & 0.3138 & --- & 0.0376 & \textbf{0.0309} & --- & 0 & $8.7\times 10^{-15}$ & GDM \code{0.0066} \\
+\code{champion_2a_pulse} ($n_x=24$) & 0.4417 & 0.3888 & 0.2803 & \textbf{0.274425} & 0.274423 & 0 & $3.3\times 10^{-15}$ & GDM \code{0.0053} \\
+\code{champion_2a_pulse} ($n_x=16$) & 0.3490 & 0.3200 & 0.274413 & \textbf{0.274406} & 0.274405 & 0 & Lean cert. & $\rho_{\mathrm{rig}} \le 0.348$ \\
+2D Varactor $10\times$ Flag. & --- & --- & --- & --- & \textbf{0.1535} (\code{k=1600}) & 0 & $4.4\times 10^{-16}$ & GDM \code{0.00380} \\
+\bottomrule
+\end{tabular}
+\caption{Gate~0 solver verification (\code{gate0_verification.json}) and CN monodromy \code{k_steps} convergence (\code{referee_p0_audits.json}). Champions match \code{k=1280} within $\sim 1\%$ (2--3 significant digits) on \code{1A}/\code{1B} (\code{0.1976 vs.\ 0.1957}, \code{0.1358 vs.\ 0.1340}) and to 5 digits (\code{0.274406 vs.\ 0.274405}) on \code{2A}; \code{2p_resist} is evaluated up to \code{k=640}, Gate~0 3A at \code{k=48}, Gate~0 4 at \code{k=80}, and the 2D flagship at \code{k=1600}.}
+\label{tab:gate0}
+\end{table*}
+
+\subsection{Conditional Cauchy--Floquet Non-Magnetic CW Ceiling}
+\label{subsec:thm1}
+
+We state precisely why passive CW scattering on a 1D non-magnetic time-modulated slab cannot exceed the static Rozanov bound---and why the passive-scattering condition $|S_{00}(\omega)| \le 1$ is indispensable.
+
+\begin{proposition}[Conditional Cauchy--Floquet Non-Magnetic CW Ceiling]
+\label{prop:nogo}
+Consider a 1D local, non-bianisotropic, non-magnetic ($\mu \equiv 1$) PEC-backed $T$-periodic slab of thickness $d$ with bounded positive $\varepsilon(x, t) \in [\varepsilon_{\min}, \varepsilon_{\max}] \subset (0, \infty)$, $\sigma(x, t) \ge 0$, and damped Drude--Lorentz dispersion ($\omega_p^2(x, t) \ge 0$, strictly positive damping $\gamma > 0$, excluding lossless London plasmas $\gamma = 0$) under CW steady-state scattering with carrier reflection $S_{00}(\omega)$ and total all-sideband reflectance $R_{\mathrm{tot}}(\omega) = (\sum_n |S_{n0}(\omega)|^2)^{1/2}$:
+\begin{enumerate}
+  \item \emph{(Static-Faraday Low-Frequency Invariant).} If the slab is Floquet-stable ($\rho(M) < 1$, so the homogeneous non-DC Floquet Maxwell operator $A_\perp$ at $\omega_0 = 0$ is invertible), then $S_{00}(\omega_0) = -1 - 2id\omega_0 + O(\omega_0^2)$, i.e., $\mu_{\mathrm{eff}} := -\operatorname{Im}(S'_{00}(0))/(2d) \equiv 1$ for all finite $\Omega > 0$.
+  \item \emph{(Full-Spectrum Cauchy--Blaschke Ceiling).} If in addition $S_{00}(\omega)$ is holomorphic in the UHP ($N_{\mathrm{UHP}} = 0$) and bounded away from zero in the high-frequency semicircle limit ($\ln|S_{00}(\omega)| = o(|\omega|)$ as $|\omega| \to \infty$ in the UHP), then
+  \begin{align}
+    I_0^{\mathrm{full}} &:= \frac{1}{d}\int_0^\infty \ln\!\left(\frac{1}{|S_{00}(\lambda)|}\right) d\lambda \nonumber \\
+    &= 2\pi^2 - \frac{\pi}{d}\sum_k |\operatorname{Im}\lambda_{z,k}| - \Delta_{\mathrm{sing}} \le 2\pi^2,
+    \label{eq:cauchy_blaschke}
+  \end{align}
+  where $\lambda_{z,k}$ are the UHP zeros of $S_{00}$ and $\Delta_{\mathrm{sing}} \ge 0$ is the non-negative contribution of any singular inner factor.
+  \item \emph{(Conditional Finite-Band CW Ceiling under $|S_{00}(\omega)| \le 1$).} Under the explicit \emph{passive-scattering condition} $|S_{00}(\omega)| \le 1$ for all $\omega \in \RR$ (which is \emph{not} implied by $\varepsilon > 0, \sigma \ge 0, \rho(M) < 1$), every measurable band $B \subseteq (0, \infty)$ obeys $I_{\mathrm{tot}}(B) \le I_0(B) \le I_0^{\mathrm{full}} \le 2\pi^2 \approx 19.7392$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) At $\omega_0 = 0$, DC Faraday's law gives $\partial_x E_0 = 0$; combined with PEC $E_0(d) = 0$, this forces $E_0 \equiv 0$. Because $\mu \equiv 1$ is static ($\mu_n = 0$ for $n \neq 0$), the DC magnetic field $H_0$ contributes zero source to the $n \neq 0$ Faraday equations, so the non-DC harmonics obey $A_\perp E_\perp + C E_0 = 0 \Rightarrow E_\perp = 0$ by invertibility of $A_\perp$. (This $\mu_{\mathrm{eff}} = 1$ step is a direct consequence of static Faraday's law when $\mu \equiv 1$.) DC Amp\`{e}re's law then gives $H_0 \equiv 2$ ($S_{00}(0) = -1$), and integrating the $O(\omega_0)$ Faraday equation $\partial_x E'_0 = i H_0 = 2i$ from $x = d$ ($E'_0(d) = 0$) to $x = 0$ gives $S'_{00}(0) = E'_0(0) = -2id$.
+(2) By causal Floquet stability ($\rho(M) < 1$), $S_{00}(\omega)$ is holomorphic in the UHP and obeys $S_{00}(-\omega^*) = S_{00}(\omega)^*$. For a bounded-variation time-modulated front face $\varepsilon(0^+, t) \in [\varepsilon_{\min}, \varepsilon_{\max}]$, the short-wavelength reflection remains bounded in logarithmic growth ($\ln|S_{00}(\omega)| = O(1) = o(|\omega|)$), so the large semicircle vanishes in the contour integral of $\omega^{-2}\ln(-S_{\mathrm{out}}(\omega))$, where $S_{00} = B\Sigma S_{\mathrm{out}}$ is the canonical UHP inner--outer factorization into Blaschke product $B$, singular inner factor $\Sigma$ (contributing $\Delta_{\mathrm{sing}} \ge 0$), and zero-free outer factor $S_{\mathrm{out}}$. Taking the residue at $\omega = 0$ using $S'_{00}(0)/S_{00}(0) = 2id$ and converting $d\omega = 2\pi\,d\lambda/\lambda^2$ gives Eq.~\eqref{eq:cauchy_blaschke}.
+(3) When $|S_{00}(\omega)| \le 1$ on $\RR$, $\ln(1/|S_{00}|) \ge 0$ everywhere on $(0, \infty)$, so restricting to $B \subseteq (0, \infty)$ cannot increase the integral; $R_{\mathrm{tot}} \ge |S_{00}|$ then implies $I_{\mathrm{tot}}(B) \le I_0(B) \le I_0^{\mathrm{full}} \le 2\pi^2$.
+\end{proof}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig1_cauchy_floquet_nogo.pdf}
+  \caption{(a) Direct 1D coupled-harmonic FDFD verification (\code{referee_p0_audits.json}): for non-magnetic slabs ($\mu \equiv 1$), $\mu_{\mathrm{eff}} \equiv 1.000000000$ ($\max|\mu_{\mathrm{eff}}-1| = 1.06\times 10^{-9}$) across all finite $\Omega d \in [0.01, 20]$. By contrast, modulated permeability $\mu(t) = 2(1 + 0.6\cos\Omega t)$ drives nonzero $\|E_\perp(\mathrm{DC})\| \in [0.063, 6.49]$ and exhibits \emph{non-monotonic interpolation} from $\bar{\mu} = 2.0$ ($\Omega d \to 0$), dipping to $1.523$ below $1.600$ at $\Omega d = 1.0$ before returning toward $\langle\mu^{-1}\rangle^{-1} = 1.600$ (\code{1.624}, \code{1.606}) as $\Omega d \to \infty$. Callout: sub-threshold parametric reflection gain ($\max|S_{00}| = 1.1006 > 1$) at strict stability ($\rho(M) = 0.927, N_{\mathrm{UHP}} = 0$). (b) Regime~2P purely resistive zero-pump pulse ($W_{\mathrm{pump}} \equiv 0$): 16-phase arrival sweep showing synchronized peak $1.110\times$ ($21.91$) vs.\ trough $0.396\times$ ($7.81$) and phase average $0.714\times$ ($14.09$), tracking CW $0.751\times$ ($14.83$) at nearly constant Ohmic absorption $Q_{\mathrm{ohm}}/E_{\mathrm{in}}$.}
+  \label{fig:nogo}
+\end{figure*}
+
+Two physical subtleties are verified directly in Fig.~\ref{fig:nogo}(a) (\code{referee_p0_audits.json}):
+\begin{itemize}
+  \item \textbf{Non-Monotonic Finite-$\Omega$ Modulated Permeability $\mu(t)$:} For $\mu(t) = 2(1 + 0.6\cos\Omega t)$ ($\bar{\mu} = 2.000$, harmonic mean $1.600$), AC Faraday's law acquires a nonzero DC source $in\Omega\mu_n H_0 \neq 0$ ($H_0 = 2$), driving $\|E_\perp(\omega_0 = 0)\| \in [0.063, 6.49]$. Direct FDFD (\code{d=0.2, nx=40, N_H=8, sig=2.0}) exhibits \emph{non-monotonic interpolation}: $\mu_{\mathrm{eff}}(\Omega)$ starts at $1.9999 \to 2.0$ ($\Omega d = 0.01$), dips to $1.5231$ \emph{below} the harmonic mean $1.600$ at $\Omega d = 1.0$, rises to $1.6243$ ($\Omega d = 4.0$), and approaches $1.6059 \to 1.600$ only as $\Omega d \to \infty$.
+  \item \textbf{Sub-Threshold Parametric Reflection Gain (Counterexample to Unconditional No-Go):} For \code{d=0.2, eps_0=4.0, eps_cos=1.55, sig_0=0.35, Omega=7.85}, converged monodromy ($k = 640$) confirms strict Floquet stability ($\rho(M) = 0.9266 < 1, N_{\mathrm{UHP}} = 0$) yet parametric pumping produces $\max|S_{00}| = 1.1006 > 1$ at $\omega = 3.868$ ($\max R_{\mathrm{tot}} = 1.2654$, $w_{\mathrm{pump}} = +0.771$). Out-of-band gain yields $\ln(1/|S_{00}|) < 0$, allowing finite-band $I_0(B) > 2\pi^2$ via the global Cauchy trade-off unless $|S_{00}| \le 1$ is explicitly enforced.
+\end{itemize}
+
+\subsection{Four Cross-Verified Physical Regimes \& Regime 2P Disclosure}
+\label{subsec:regimes}
+
+Table~\ref{tab:wave1} summarizes all four cross-validated regimes with separated narrow (\code{[0.4, 4.0]}) vs.\ wide (\code{[0.05, 40]}) integration bands, deduplicated \code{2A}, finite-$\Omega$ HB+RK4 evaluation of \code{3A-hi}, and converged \code{k=640} monodromies.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}llrrrrrrl@{}}
+\toprule
+\textbf{Regime \& Champion} & \textbf{Exc.\ / Band} & $I_0$ ($\eta_0$) [Stat.] & $I_{\mathrm{tot}}$ ($\eta_{\mathrm{tot}}$) & $I_{\mathrm{ohm}}$ / $Q_{\mathrm{ohm}}$ & $w_{\mathrm{pump}}$ (avg/max) & $\beta_{\mathrm{OOB}}$ & $\rho(M)$ & \textbf{FSV-like GDM} \\
+\midrule
+\textbf{1A} CW Multi-Harm.\ (nar.) & CW \code{[0.4,4.0]} & 16.059 (0.814$\times$) [16.047] & 16.047 (0.813$\times$) & 16.042 (0.813$\times$) & +0.00033 / +0.0011 & 0.00028 & 0.1976 & 0.0181 (3-way) \\
+\textbf{1A} CW Multi-Harm.\ (wide) & CW \code{[.05,40]} & 19.444 (0.985$\times$) [19.422] & 19.377 (0.982$\times$) & 19.373 (0.981$\times$) & +0.00031 / +0.0087 & 0.00373 & 0.1976 & 0.0181 (3-way) \\
+\textbf{1B} CW Param.\ Cool.\ (nar.) & CW \code{[0.4,4.0]} & 15.848 (0.803$\times$) [15.628] & 15.670 (0.794$\times$) & 15.080 (0.764$\times$) & \textbf{$-$0.00547 / $-$0.00070} & 0.00394 & 0.1358 & 0.0206 (3-way) \\
+\textbf{1B} CW Param.\ Cool.\ (wide) & CW \code{[.05,40]} & 19.455 (0.986$\times$) [19.426] & 19.119 (0.969$\times$) & 18.494 (0.937$\times$) & \textbf{$-$0.00313} / +0.0032 & 0.01444 & 0.1358 & 0.0206 (3-way) \\
+\textbf{2P} Zero-Pump Pulse ($\sigma(t)$) & Sync.\ Pulse & \textbf{21.913 (1.110$\times$)}; avg \textbf{14.092} & CW 14.83 / 13.84 & $Q_{\mathrm{ohm}}/E_{\mathrm{in}}=0.714$ & \textbf{0.00000} (exact) & --- & 0.0309 & 0.0066 (Y/SBP) \\
+\textbf{2A} Cooling Pulse (dedup.) & Sync.\ \code{[.5,5]} & 18.537 (0.939$\times$) & CW 11.62 & $Q_{\mathrm{ohm}}/E_{\mathrm{in}}=0.568$ & \textbf{$-$0.04078} ($-$4.1\%) & 0.0650 & \textbf{0.2744} & 0.0053 / 0.0126 \\
+\textbf{3A} $R \parallel C(t)$ 3-Harm. & CW $d\omega$ & \textbf{8.531 (2.715$\times$)} & \textbf{5.936 (1.889$\times$)} & \textbf{5.942 (1.892$\times$)} & +0.00808 & 0.0342 & $3.1\times 10^{-75}$ & 0.00003 (HB/RK) \\
+\textbf{3A-hi} $M=0.95$ ($\Omega=0.25$) & CW $d\omega$ & \textbf{9.722 (3.095$\times$)} & \textbf{6.423 (2.044$\times$)} & \textbf{6.431 (2.047$\times$)} & +0.00588 & --- & $1.2\times 10^{-70}$ & 0.00010 / 0.00003 \\
+\textbf{4} Min.-Phase Non-Foster & CW $d\lambda/d$ & \textbf{97.65 (4.947$\times$)} & $I_{\mathrm{net}}=19.78$ & Gain $-77.87$ & Active & --- & LHP poles & Exact rational \\
+\bottomrule
+\end{tabular}
+\caption{Master Wave~1 cross-verified regime taxonomy (\code{wave1_discovery_results.json}, \code{wave1_wave2_refinements.json}, \code{referee_p0_audits.json}). Narrow \code{[0.4, 4.0]} and wide \code{[0.05, 40]} CW bands are listed separately with static unmodulated twins in brackets; all monodromies are evaluated at \code{k=640} (all audited 1D champions pass 5/5 stability layers with $N_{\mathrm{UHP}}=0$, 1000-cycle decay $=0.0$, and energy balance $< 5\times 10^{-15}$).}
+\label{tab:wave1}
+\end{table*}
+
+Key physical findings across the four regimes:
+\begin{itemize}
+  \item \textbf{Regime 1 (CW Spacetime Slabs):} Both \code{1A} and \code{1B} saturate near $98.5\%$ of $2\pi^2$ on \code{[0.05, 40]} without exceeding $1.0\times$, consistent with Proposition~\ref{prop:nogo}. Notably, modulation provides \emph{no net CW absorption gain} over static unmodulated twins here: \code{1A} differs from its static twin by $\le 0.11\%$ (\code{16.059 vs.\ 16.047} narrow, \code{19.444 vs.\ 19.422} wide), while \code{1B} all-sideband total absorption (\code{19.119 vs.\ 19.426}) is slightly \emph{lower} than its static twin. Instead, the distinctive physical effect in \code{1B} is strict broadband \textbf{CW parametric cooling} ($w_{\mathrm{pump}} \in [-0.00547, -0.00070] < 0$ across \code{[0.4, 4.0]}, wide-band mean $-0.00313$, 3-way FSV-like GDM $= 0.0206$).
+  \item \textbf{Regime 2P (Synchronized Zero-Pump Pulse---Full Phase \& Wing Disclosure):} Purely resistive switching ($\sigma(x, t) \ge 0$, static $\varepsilon$, exact $W_{\mathrm{pump}}/E_{\mathrm{in}} = 0.00000$) reaches peak $I_{\mathrm{pulse}} = 21.913$ ($1.110\times$ Rozanov; SBP-RK4 $21.894$, FSV-like GDM $= 0.0066$, $\rho(M) = 0.0309$). Our 16-phase arrival-time sweep (Fig.~\ref{fig:nogo}(b)) discloses two caveats: (i) shifting arrival time by $T/4$ drops $I_{\mathrm{pulse}}$ by $38\%$ ($21.913 \to 13.636 = 0.691\times$) at identical Ohmic absorption ($0.714$ vs.\ $0.715$), and the 16-phase average is $14.092$ ($0.714\times < 1$), tracking its CW integral $I_0^{\mathrm{CW}} = 14.828$ ($0.751\times$); (ii) relaxing the $10\%$ spectral cutoff (\code{[0.658, 5.0]}, $\max|R_{\mathrm{eff}}| = 0.702$) exposes spectral-wing redistribution spikes ($1.776$ at $1\%$, $5.048$ at $0.1\%$, $5.249$ on \code{[0.15, 20]}).
+  \item \textbf{Regimes 3 \& 4:} In CW Bode--Fano $R \parallel C(t)$ (\code{3A} 3-harmonic, \code{3A-hi} $M = 0.95$ at finite $\Omega = 0.25$ via HB + RK4, FSV-like GDM \code{0.00010 / 0.00003}), reactance modulation exceeds $\pi$ on all-sideband total ($1.889\times$, $2.044\times$), Ohmic ($1.892\times$, $2.047\times$), and carrier ($2.715\times$, $3.095\times$) integrals with $\rho(M) \sim 10^{-70}$. In Regime~4, a minimum-phase active non-Foster slab achieves $I_{\mathrm{pos}} = 97.65$ ($4.947\times$) paid exactly by out-of-band gain $I_{\mathrm{neg}} = -77.87$ ($I_{\mathrm{net}} = 19.78 \approx 2\pi^2$).
+\end{itemize}
+
+% =============================================================================
+\section{2D Periodic Varactor Metagrating Realization}
+\label{sec:2d}
+
+Shlivinski and Hadad~\cite{ShlivinskiHadad2026} proved that periodic capacitance modulation enlarges the lumped CW Bode--Fano ceiling by the inverse harmonic mean $\bar{C}/\langle C(t)^{-1}\rangle^{-1}$. Here we provide a \emph{2D periodic numerical realization} of that ceiling in a PEC-strip / varactor-slot metagrating (\code{p=0.08}, slot width \code{g=0.02}, backed by lossy dielectric spacer \code{d=0.30}, $\varepsilon_{\mathrm{sub}} = 1.0$, $\sigma_{\mathrm{sub}} = 0.25$ on a PEC ground plane) under normal TM incidence (\code{metagrating_2d_floquet.py}), evaluated at commercial hyperabrupt varactor capacitance ratios $C_{\max}/C_{\min} \in \{4\times, 6\times, 10\times\}$ in a \textbf{lossless-varactor model} (diode series resistance $R_s$ and shunt package capacitance $C_p$ are omitted here and remain future hardware-loss extensions).
+
+\subsection{Solver Taxonomy and Strict Normalization Hierarchy}
+\label{subsec:2d_tax}
+
+\begin{itemize}
+  \item \textbf{Solver 1 (Frequency Domain):} Zero-thickness periodic PEC-strip / varactor-slot 2D TM modal-Galerkin Bloch--Floquet solver ($N_{\mathrm{slot}} = 3$ pulse basis functions, $25$ spatial Bloch orders $q \in [-12, 12] \times 33$ temporal harmonics $n \in [-16, 16] = 825$ space-time channels). Below Wood--Rayleigh cutoff ($\omega \in [0.04, 75.0] < \omega_{\mathrm{WR}} = 2\pi/p = 78.54$), all $q \neq 0$ orders are evanescent ($\max$ diffracted power $= 5.63\times 10^{-13}$), contributing $5.4\%$ static 2D fringing capacitance ($C_{\mathrm{fringe,2D}} = 0.0541$). An explicit diffractive check at $\omega = 90.0 > 78.54$ verifies propagating $q = \pm 1$ diffraction ($|r_{\mathrm{diff}}|^2 = 1.155\times 10^{-2}$, balance $1.11\times 10^{-16}$).
+  \item \textbf{Solver 2 (Time-Domain Verifier---Scope Disclosure):} Coupled Floquet-mode / quasi-static evanescent-admittance CN verifier coupling a 1D $q = 0$ staggered Yee spacer line to static ($\omega \to 0$) lumped evanescent matrices $C_{\mathrm{evan}} \parallel G_{\mathrm{evan}}$ summed over $q \neq 0$ orders. Because Solver~2 shares the slot projection \code{P_slot} with Solver~1 and uses quasi-static evanescent admittances, it is a consistency verifier for $\omega \ll \omega_{\mathrm{WR}}$ rather than an independent full-wave volumetric 2D FDTD/FEM check.
+  \item \textbf{Normalization Definitions (Leading with the Strictest Ceiling):} Load conductance is fixed at $G_{\mathrm{eff}} \equiv 1.0$ with average slot capacitance $\bar{C}_{\mathrm{eff}} = 1.0$. Three reference baselines exist: (i) the strictest port-shunt ceiling \textbf{$\pi/\bar{C}_{\mathrm{eff}} = \pi = 3.1416$} (used as our primary normalization below), (ii) the fringing-inclusive ceiling $\pi/C_{\mathrm{tot}} = 2.9803$ ($C_{\mathrm{tot}} = 1.0541$), and (iii) the realized static 2D LTI twin $I_{\mathrm{BF,stat}} = 2.915$. Frequency-domain CW Bode--Fano ($d\omega$) and wavelength-domain CW Rozanov ($d\lambda/d$ vs.\ $2\pi^2$) are always reported side-by-side.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_varactor_metagrating_2d.pdf}
+  \caption{(a) Lossless-varactor 2D metagrating sweep ($C_{\max}/C_{\min} \in \{4\times, 6\times, 10\times\}$, fixed matched load $G_{\mathrm{eff}} \equiv 1.0$) comparing pure sinusoid vs.\ smooth 3-harmonic non-binary waveforms on CW all-sideband total ($I_{\mathrm{BF,tot}}$) and CW carrier ($I_{\mathrm{BF},0}$) Bode--Fano integrals against the strictest ceiling $\pi/\bar{C}_{\mathrm{eff}} = 3.142$ and fringing-inclusive $\pi/C_{\mathrm{tot}} = 2.980$. At $10\times$, the 3-harmonic drive reaches $1.185\times\pi$ all-sideband total ($+18.4\%$ over sinusoid total $1.001\times\pi$) and $1.690\times\pi$ carrier while obeying CW Rozanov ($0.992\times \le 1$). (b) Flagship $10\times$ 3-harmonic comparison between 2D Bloch--Floquet FDFD and the CN-TD verifier (FSV-like GDM \code{0.00380 / 0.00536}, $\rho(M_{\mathrm{2D}}) = 0.1535, N_{\mathrm{UHP}} = 0$); inset compares one period of $C(t)/\bar{C}$.}
+  \label{fig:2d}
+\end{figure*}
+
+\subsection{Multi-Harmonic $4\times$--$10\times$ Varactor Sweep}
+\label{subsec:2d_sweep}
+
+Commercial hyperabrupt varactors (e.g., GaAs/Si SMV-series) provide $C_{\max}/C_{\min} \approx 4\times$--$10\times$. Under lossless-varactor modeling (scaling normalized $\omega = 1$ to $f_0 = 1$~GHz maps $\Omega = 0.2317$ to $f_{\mathrm{mod}} = 232$~MHz, so a 3-harmonic bias spans $232$--$695$~MHz), Table~\ref{tab:2d} and Fig.~\ref{fig:2d} demonstrate a clear advantage of \emph{smooth 3-harmonic non-binary modulation} over a pure sinusoid at identical $C_{\max}/C_{\min}$:
+\begin{itemize}
+  \item Leading with the strictest all-sideband total metric at $10\times$ ($\Omega = 0.2317$, $f_{\mathrm{mod}} \in [0.2885, 2.8848]$), duty-cycle shaping lowers the harmonic mean $C_H = 0.4833$ vs.\ $0.5750$ (raising the Shlivinski--Hadad ceiling from $1.739\times$ to $2.069\times$), achieving \textbf{$I_{\mathrm{BF,tot}} = 3.723$ ($1.185\times\pi$ / $1.249\times\pi/C_{\mathrm{tot}}$)}---a \textbf{$+18.4\%$ all-sideband gain} over the $10\times$ pure sinusoid, which barely breaks even on all-sideband total reflection ($3.145 = 1.001\times\pi$). On carrier-only reflection, the 3-harmonic waveform reaches $I_{\mathrm{BF},0} = 5.309$ ($1.690\times\pi$, vs.\ $1.409\times\pi$ for the sinusoid).
+  \item At $6\times$, the 3-harmonic drive already crosses the fringing-inclusive ceiling $\pi/C_{\mathrm{tot}}$ on all-sideband total ($1.026\times$, $0.973\times\pi$) whereas the sinusoid remains below unity ($0.954\times\pi/C_{\mathrm{tot}}$). Across all ratios, CW Rozanov remains locked below unity ($I_{\mathrm{Roz},0} = 19.583 = 0.992\times \le 1.0$, $\mu_{\mathrm{eff,2D}} = 1.0000000$, $\max R_{\mathrm{tot}} = 0.99970 \le 1$, balance $4.44\times 10^{-16}$, $\rho(M_{\mathrm{2D}}) = 0.1535$ at $k = 1600$, $N_{\mathrm{UHP}} = 0$).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Ratio} & \textbf{Waveform ($C_{\max}/C_{\min}$)} & \textbf{SH Ceil.} & $I_{\mathrm{BF,tot}}$ ($\times\pi$ / $\times\pi/C_{\mathrm{tot}}$) & $I_{\mathrm{BF},0}$ ($\times\pi$ / $\times\pi/C_{\mathrm{tot}}$) & $I_{\mathrm{Roz},0}$ ($\times 2\pi^2$) & $I_{\mathrm{Roz,tot}}$ ($\times 2\pi^2$) \\
+\midrule
+Static $1\times$ & Constant ($1.00\times$) & $1.000\times$ & 2.915 (0.928$\times$ / 0.978$\times$) & 2.915 (0.928$\times$ / 0.978$\times$) & 19.568 (0.991$\times$) & 19.568 (0.991$\times$) \\
+\textbf{4.0$\times$} & Sinusoid ($M=0.600$) & $1.250\times$ & 2.704 (0.861$\times$ / 0.907$\times$) & 3.496 (1.113$\times$ / 1.173$\times$) & 19.585 (0.992$\times$) & 15.025 (0.761$\times$) \\
+\textbf{4.0$\times$} & 3-Harmonic Non-Binary & $1.359\times$ & 2.794 (0.889$\times$ / 0.938$\times$) & 3.743 (1.191$\times$ / 1.256$\times$) & 19.585 (0.992$\times$) & 14.487 (0.734$\times$) \\
+\textbf{6.0$\times$} & Sinusoid ($M=0.714$) & $1.429\times$ & 2.843 (0.905$\times$ / 0.954$\times$) & 3.857 (1.228$\times$ / 1.294$\times$) & 19.584 (0.992$\times$) & 14.296 (0.724$\times$) \\
+\textbf{6.0$\times$} & 3-Harmonic Non-Binary & $1.628\times$ & 3.058 (0.973$\times$ / \textbf{1.026$\times$}) & 4.285 (1.364$\times$ / 1.438$\times$) & 19.582 (0.992$\times$) & 13.972 (0.708$\times$) \\
+\textbf{10.0$\times$} & Sinusoid ($M=0.818$) & $1.739\times$ & 3.145 (1.001$\times$ / 1.055$\times$) & 4.426 (1.409$\times$ / 1.485$\times$) & 19.582 (0.992$\times$) & 14.125 (0.716$\times$) \\
+\textbf{10.0$\times$ (Flag.)} & \textbf{3-Harmonic Non-Binary} & \textbf{2.069$\times$} & \textbf{3.723 (1.185$\times$ / 1.249$\times$)} & \textbf{5.309 (1.690$\times$ / 1.782$\times$)} & \textbf{19.583 (0.992$\times$)} & \textbf{13.560 (0.687$\times$)} \\
+\textbf{10.0$\times$ (Ref.)} & 5-Harmonic Smooth Sq. & $2.274\times$ & 3.757 (1.196$\times$ / 1.261$\times$) & 5.509 (1.754$\times$ / 1.849$\times$) & 19.583 (0.992$\times$) & 13.850 (0.702$\times$) \\
+\bottomrule
+\end{tabular}
+\caption{2D periodic lossless-varactor metagrating sweep across $C_{\max}/C_{\min} \in \{4\times, 6\times, 10\times\}$ with fixed $G_{\mathrm{eff}}=1.0$ (\code{metagrating_2d_floquet_results.json}, omitting diode $R_s, C_p$). Frequency-domain CW Bode--Fano all-sideband total ($I_{\mathrm{BF,tot}}$) and carrier ($I_{\mathrm{BF},0}$) integrals (normalized to $\pi$ and $\pi/C_{\mathrm{tot}}$) are listed alongside wavelength-domain CW Rozanov ($d\lambda/d$).}
+\label{tab:2d}
+\end{table*}
+
+% =============================================================================
+\section{Strictly Monotonic Sparse Floquet-QCQP Dual Bounds}
+\label{sec:qcqp}
+
+Beyond asymptotic sum rules, finite-thickness absorber design asks: \emph{given thickness $d$, background loss $\bar{\sigma}$, modulation amplitude budget $|\Delta\varepsilon(x, t)| \le \Delta\varepsilon_{\max}$ (or $|\Delta C(y, t)| \le \Delta C_{\max}$), and per-frequency pump budget $w_{\mathrm{pump}}(\omega_a) \le P_{\mathrm{pump}}^{\max}$, what is the maximum weighted multi-frequency all-sideband absorption $\sum_{a=1}^K w_a (1 - R_{\mathrm{tot}}^2(\omega_a))$ achievable by ANY spacetime profile?}
+
+\subsection{Banded Formulation and Exact Monotonic Warm-Starting}
+\label{subsec:qcqp_form}
+
+Extending LTI conservation-law QCQPs~\cite{KuangMiller2020,Molesky2020,Angeris2021} to coupled-harmonic Floquet Maxwell equations, we eliminate the spacetime polarization current $P_\varepsilon^{(a)} = L^{(a)} E^{(a)} + d^{(a)}$ across $K$ probe frequencies $\omega_a$ and $2 N_H + 1$ Floquet harmonics. At each cell $j$ and time sample $\tau_k$, the constitutive box enforces $|P_{\varepsilon, j}^{(a)}(\tau_k)|^2 \le \Delta\varepsilon_{\max, j}^2 |E_j^{(a)}(\tau_k)|^2$, while per-frequency active power enforces $w_{\mathrm{pump}}^{(a)}(E^{(a)}) \le P_{\mathrm{pump}}^{\max}$. Cross-frequency shared-medium constraints couple all $K$ frequencies to the same real waveform $\Delta\varepsilon(x, t)$.
+
+Lagrangian duality yields a smooth convex upper bound over $A(\phi) \succ 0$,
+\begin{equation}
+  D(\phi) = c_0(\phi) + \frac{1}{4} b(\phi)^T A(\phi)^{-1} b(\phi),
+  \label{eq:dual_sdp}
+\end{equation}
+with exact Danskin gradient $\partial_{\phi_m} D(\phi) = \partial_{\phi_m} c_0 + (\partial_{\phi_m} b)^T x^* + (x^*)^T (\partial_{\phi_m} A) x^*$, $x^* = -\frac{1}{2} A(\phi)^{-1} b(\phi)$. Because $A(\phi)$ is block-pentadiagonal in 1D ($O(K n_x N_H^3)$ banded Cholesky) and low-rank coupled in 2D (\code{floquet_qcqp_dual.py}, \code{metagrating_2d_floquet.py}), dual evaluations take milliseconds on CPU. Tight projected L-BFGS (\code{m=40, gtol=1e-8}), descending $(\Delta\varepsilon, P_{\mathrm{pump}}^{\max})$ warm-start chaining, and exact Floquet-to-LTI Schur projection eliminate boundary stalling so every monotonicity law ($B_{\mathrm{LTI}}(\Delta\varepsilon_1) \le B_{\mathrm{LTI}}(\Delta\varepsilon_2)$ and $B_{\mathrm{LTI}} \le B_{\mathrm{Floquet}}(P_{\max}=0) \le B_{\mathrm{Floquet}}(P_{\max} > 0)$) holds with \code{0\%} violations. From $x^*$, we project physical \textbf{Verlan blueprints} onto the modulation box and refine them under strict Gate~4 feasibility ($A_{\mathrm{verlan,ref}} \le B_{\mathrm{Floquet}}$ and $\max w_{\mathrm{pump}} \le P_{\mathrm{pump}}^{\max}$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_qcqp_monotonic_atlas.pdf}
+  \caption{(a) Strictly monotonic 1D 12-point sparse Floquet-QCQP dual SDP atlas ($\omega \in \{2.5, 4.0, 5.5\}$, $d=0.2, n_x=8, N_H=2$, \code{wave2_qcqp_atlas.json}): 0\% monotonicity violations, $\max w_{\mathrm{pump}} \le 4.8\times 10^{-17}$ at $P_{\max}=0$, and $A_{\mathrm{verlan,ref}} \le B_{\mathrm{LTI}}$ across all 12 rows (gap $1.01\times$--$1.54\times$). (b) Strictly monotonic 2D 6-point varactor QCQP atlas ($\omega \in \{1.1, 2.3\}$, $G_{\mathrm{eff}}=1.0$, \code{metagrating_2d_floquet_results.json}): $B_{\mathrm{LTI,2D}} \le B_{\mathrm{Floquet,2D}}(0) \le B_{\mathrm{Floquet,2D}}(0.05)$ with $A_{\mathrm{verlan,2D}} \le B_{\mathrm{LTI,2D}}$ across all 6 rows ($1.0002\times$ at \code{0.30} closes onto a static-achievable point). Inset: shared-medium coupling tightens Floquet bounds by \code{+12.6\% / +10.8\%} (1D $K=2,4$) and \code{+12.1\% / +13.5\%} (2D $K=2,3$).}
+  \label{fig:qcqp}
+\end{figure*}
+
+\subsection{1D and 2D Atlases, Tightening, and Honest Comparison Against $B_{\mathrm{LTI}}$}
+\label{subsec:qcqp_res}
+
+Fig.~\ref{fig:qcqp} and Table~\ref{tab:qcqp} establish 100\% strict mathematical monotonicity (\code{strict_monotonicity_passed = true}) across all 12 1D rows, all 6 2D rows, and both multi-frequency sweeps:
+\begin{itemize}
+  \item \textbf{Multi-Frequency Shared-Medium Tightening:} Coupling $K = 4$ frequencies in 1D ($\{2.2, 3.2, 4.4, 5.8\}$, $\Delta\varepsilon/\bar{\varepsilon} = 0.30, P_{\max} = 0$) tightens $B_{\mathrm{LTI}}$ by \textbf{$+10.72\%$} ($0.4972 \to 0.4439$) and $B_{\mathrm{Floquet}}$ by \textbf{$+10.82\%$} ($0.6368 \to 0.5679$). In 2D ($|\Delta C/\bar{C}| = 0.60, P_{\max} = 0.05$), coupling $K = 3$ frequencies ($\{1.1, 2.3, 3.7\}$) tightens $B_{\mathrm{Floquet}}$ by \textbf{$+13.48\%$} ($0.8402 \to 0.7270$), compared against realized $A_{\mathrm{verlan,2D}} = 0.7179$ ($0.9890\times B_{\mathrm{LTI,2D}} = 0.7259$).
+  \item \textbf{Honest $A_{\mathrm{verlan,ref}}/B_{\mathrm{LTI}}$ Comparison (No Exhibited Floquet Design Exceeds $B_{\mathrm{LTI}}$):} Crucially, Table~\ref{tab:qcqp} reports the explicit ratio $A_{\mathrm{verlan,ref}}/B_{\mathrm{LTI}}$ for every atlas point. Across \emph{all 12 1D rows} ($A_{\mathrm{verlan,ref}}/B_{\mathrm{LTI}} \in [0.9945, 1.0000]$) and \emph{all 6 2D rows} ($A_{\mathrm{verlan,2D}}/B_{\mathrm{LTI,2D}} \in [0.9835, 1.0000]$), \textbf{no exhibited refined Floquet design exceeds the static LTI bound $B_{\mathrm{LTI}}$}. To test whether this reflects optimizer limitations, we ran an independent 12-start, 2-harmonic ($M=2$), 120-iteration L-BFGS-B search at the largest 1D budget ($\Delta\varepsilon/\bar{\varepsilon}=0.40$) for $P_{\max} \in \{0, 0.05, 0.20, 10.0\}$: every run converged to $A \le 0.47804 \le B_{\mathrm{LTI}} = 0.48057$ (matching the optimal static graded slab $0.47804$), because maximizing all-sideband total absorption $1 - R_{\mathrm{tot}}^2 = Q_{\mathrm{ohm}} - W_{\mathrm{pump}}$ penalizes sideband scattering whenever modulation does not induce stronger parametric cooling. Consequently, the \code{1.0002x} gap at 2D $|\Delta C/\bar{C}| = 0.30$ ($0.7118$ vs.\ $B_{\mathrm{Floquet,2D}} = 0.7120$, $B_{\mathrm{LTI,2D}} = 0.7118$) represents tight closure onto a \emph{static-achievable} operating point---not a demonstrated Floquet advantage---while the widening \code{1.23x}--\code{1.54x} (1D) and \code{1.04x}--\code{1.13x} (2D) gaps at larger budgets quantify open room for tighter Floquet dual constraints or specialized cooling designs.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Atlas / Regime} & \textbf{Bud.} & $P_{\mathrm{pump}}^{\max}$ & $B_{\mathrm{LTI}}$ & $B_{\mathrm{Floquet}}$ & $A_{\mathrm{ref}}$ & $A_{\mathrm{ref}}/B_{\mathrm{LTI}}$ & $B_{\mathrm{Flq}}/A_{\mathrm{ref}}$ & $\max w_{\mathrm{pump}}$ / $\rho$ \\
+\midrule
+1D Slab ($n_x=8, K=3$) & 0.10 & 0.00 & 0.4671 & 0.4704 & 0.4671 & 1.0000 & 1.007$\times$ & $1.7\times 10^{-17}$ / 0.271 \\
+1D Slab ($n_x=8, K=3$) & 0.10 & 0.05 & 0.4671 & 0.4828 & 0.4671 & 0.9999 & 1.034$\times$ & $1.2\times 10^{-5}$ / 0.237 \\
+1D Slab ($n_x=8, K=3$) & 0.10 & 0.20 & 0.4671 & 0.5200 & 0.4671 & 0.9999 & 1.113$\times$ & $7.7\times 10^{-7}$ / 0.269 \\
+1D Slab ($n_x=8, K=3$) & 0.20 & 0.00 & 0.4710 & 0.4857 & 0.4709 & 0.9998 & 1.031$\times$ & $4.8\times 10^{-17}$ / 0.336 \\
+1D Slab ($n_x=8, K=3$) & 0.20 & 0.05 & 0.4710 & 0.5160 & 0.4710 & 1.0000 & 1.095$\times$ & $1.1\times 10^{-6}$ / 0.301 \\
+1D Slab ($n_x=8, K=3$) & 0.20 & 0.20 & 0.4710 & 0.6004 & 0.4708 & 0.9995 & 1.275$\times$ & $1.2\times 10^{-4}$ / 0.352 \\
+1D Slab ($n_x=8, K=3$) & 0.30 & 0.00 & 0.4748 & 0.5227 & 0.4746 & 0.9996 & 1.101$\times$ & $2.6\times 10^{-17}$ / 0.312 \\
+1D Slab ($n_x=8, K=3$) & 0.30 & 0.05 & 0.4748 & 0.5476 & 0.4745 & 0.9995 & 1.154$\times$ & $1.4\times 10^{-5}$ / 0.272 \\
+1D Slab ($n_x=8, K=3$) & 0.30 & 0.20 & 0.4748 & 0.6389 & 0.4747 & 0.9997 & 1.346$\times$ & $1.4\times 10^{-5}$ / 0.301 \\
+1D Slab ($n_x=8, K=3$) & 0.40 & 0.00 & 0.4806 & 0.5883 & 0.4779 & 0.9945 & 1.231$\times$ & $1.7\times 10^{-17}$ / 0.404 \\
+1D Slab ($n_x=8, K=3$) & 0.40 & 0.05 & 0.4806 & 0.6188 & 0.4780 & 0.9947 & 1.295$\times$ & $1.9\times 10^{-5}$ / 0.375 \\
+1D Slab ($n_x=8, K=3$) & 0.40 & 0.20 & 0.4806 & 0.7361 & 0.4780 & 0.9947 & 1.540$\times$ & $4.3\times 10^{-5}$ / 0.373 \\
+\midrule
+2D Metagrating ($K=2$) & 0.30 & 0.00 & 0.7118 & 0.7120 & 0.7118 & 1.0000 & 1.0002$\times$ & $3.3\times 10^{-18}$ \\
+2D Metagrating ($K=2$) & 0.30 & 0.05 & 0.7118 & 0.7120 & 0.7118 & 1.0000 & 1.0002$\times$ & $3.3\times 10^{-18}$ \\
+2D Metagrating ($K=2$) & 0.60 & 0.00 & 0.7445 & 0.7534 & 0.7394 & 0.9931 & 1.019$\times$ & $5.7\times 10^{-18}$ \\
+2D Metagrating ($K=2$) & 0.60 & 0.05 & 0.7445 & 0.7759 & 0.7394 & 0.9931 & 1.049$\times$ & $-1.2\times 10^{-18}$ \\
+2D Metagrating ($K=2$) & 0.85 & 0.00 & 0.7706 & 0.7903 & 0.7581 & 0.9837 & 1.043$\times$ & $-1.1\times 10^{-17}$ \\
+2D Metagrating ($K=2$) & 0.85 & 0.05 & 0.7706 & 0.8557 & 0.7579 & 0.9835 & 1.129$\times$ & $3.0\times 10^{-11}$ \\
+\bottomrule
+\end{tabular}
+\caption{Strictly monotonic 1D (\code{wave2_qcqp_atlas.json}, $A_{\mathrm{bg}}=0.4625$) and 2D (\code{metagrating_2d_floquet_results.json}, $A_{\mathrm{bg,2D}}=0.6544$) sparse Floquet-QCQP dual SDP atlases. Every row passes Gate~4 with 0\% monotonicity violations; explicit $A_{\mathrm{ref}}/B_{\mathrm{LTI}}$ shows that no exhibited refined design exceeds the static LTI ceiling $B_{\mathrm{LTI}}$.}
+\label{tab:qcqp}
+\end{table*}
+
+% =============================================================================
+\section{Standalone Lean 4.36.0 Certificates \& TCB}
+\label{sec:lean}
+
+Floating-point SDP duals and numerical monodromy eigenvalues are susceptible to rounding near cone boundaries. We provide a standalone Lean~4.36.0 package \code{lean_c19/} pinning upstream \code{mathlib} \code{v4.36.0} with the five minimal \lean{EMBounds} modules vendored directly (\code{0} local path dependencies). Running \code{lake build} (7,092 jobs) and \code{lake env lean scripts/check_axioms.lean} confirms all \textbf{43 theorems} rely exclusively on \lean{[propext, Classical.choice, Quot.sound]}, with zero \lean{sorry}, zero \lean{native_decide}, and zero custom axioms.
+
+\subsection{Compact Rational Certificates \& $M_{640}$ Lyapunov Proof}
+\label{subsec:lean_certs}
+
+Importantly, Certificates~1--3 below certify \emph{compact concrete problem instances} (\lean{Fin 24} and \lean{Fin 8} real variables, with certified rational ceilings 3--8\% looser than $D^*$), \emph{not} the larger 1D/2D atlas rows of Section~\ref{sec:qcqp}. All four certificates (\code{export_lean_certificates.py}, Table~\ref{tab:lean_certs}, Fig.~\ref{fig:lean}) use Rump's preconditioned congruence $R^T A R$ with strict Gershgorin diagonal dominance~\cite{Rump2006} and chordal sum-of-cliques decomposition~\cite{VandenbergheAndersen2015}, checked inside Lean's kernel via \lean{decide}:
+\begin{enumerate}
+  \item \textbf{$n_t = 4$ Gaussian-Integer DFT Floquet-QCQP (\lean{FloquetQCQPBoundCert.lean}, \lean{Fin 24}):} Discretizing $N_H = 1$ Floquet constraints on a 3-point DFT ($n_t = 3$) introduces irrational roots $e^{\pm 2\pi i/3}$ (\code{4.98e-5} rounding error; \code{1.16e-4} residual on the physical background FDFD solution $E_{\mathrm{bg}}$). Upgrading to an \textbf{$n_t = 4$ DFT} with exact Gaussian-integer roots $\zeta_4^k \in \{1, -i, -1, i\} \subset \ZZ[i]$,
+  \begin{equation}
+    \mathcal{F}_4 = \begin{pmatrix} 1 & 1 & 1 \\ -i & 1 & i \\ -1 & 1 & -1 \\ i & 1 & -i \end{pmatrix} \in \ZZ[i]^{4\times 3},
+    \label{eq:dft4}
+  \end{equation}
+  dyadic frequencies $\Omega = 6$, $\omega \in \{2, 4\}$ (active negative-frequency sidebands $\omega_{-1} \in \{-4, -2\} < 0$, $P_{\mathrm{pump}} \le 0$), and denominator \code{denP=160000} reduces coefficient rounding to $4.66\times 10^{-14}$ and the physical residual to $\max|\eqop(E_{\mathrm{bg}})| = 1.78\times 10^{-15}$. The Lean theorem (\lean{floquetCool_cert_bound}) applies strictly to exact solutions of the rounded rational constraints and certifies $A \le 611/1000 = 0.611$ ($D^* = 0.592158$, Verlan $0.567582$, SDD margin $0.5184$).
+  \item \textbf{Compact Static LTI (\lean{Fin 24}) \& Chordal (\lean{Fin 8}) Certificates:} \lean{StaticLTIBoundCert.lean} ($25\times 25$, \code{denP=10000}) certifies $A \le 597/1000 = 0.597$ ($E_{\mathrm{bg}}$ residual $2.84\times 10^{-14}$), while \lean{ChordalCliqueBoundCert.lean} decomposes a $9\times 9$ sparse instance into two $7\times 7$ cliques (\lean{SparsePSD}) certifying $A \le 774/1000 = 0.774$.
+  \item \textbf{$32\times 32$ Lyapunov Weyl Contraction on $M_{640}$ (\lean{LyapunovChampionCert.lean}):} We export the SciPy FP64 \code{k=640} CN monodromy matrix $M_{640}$ of \code{champion_2a_pulse} ($n_x = 16$, $\rho(M_{640}) = 0.274406$, matching $k=1280$'s \code{0.274405} to 5 digits). Lean verifies four $32\times 32$ integer Rump--Gershgorin witnesses proving $P \succ 0$, $(907/1000)I \prec P \prec (31451/1000)I$, and $(345/1000)^2 P - \hat{M}^T P \hat{M} \succ 0$, then applies \lean{lyapunov_perturbation_of_checkInt} ($\delta_{\mathrm{cert}} = 33/100000 > \delta_{\mathrm{exact}} = 3.16\times 10^{-4}$) to prove $\|M_{640} x\|_P \le (348/1000)\|x\|_P$ for all $x \in \RR^{32}$. Note that \lean{hDelta} rigorously covers rational-export rounding of $M_{640}$, \emph{not} continuum PDE time-discretization error.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig4_lean4_certification.pdf}
+  \caption{(a) Compact exact-rational Lean~4.36.0 QCQP certificates (\lean{Fin 24} / \lean{Fin 8}, \code{wave3_lean_export_meta.json}) vs.\ continuous dual optima $D^*$ and Verlan designs (certified bounds are 3--8\% looser than $D^*$). Upgrading \lean{FloquetQCQPBoundCert} to an $n_t=4$ Gaussian-integer DFT lowers the $E_{\mathrm{bg}}$ residual from $1.16\times 10^{-4}$ ($n_t=3$) to $1.78\times 10^{-15}$ (the Lean theorem applies to exact solutions of the rounded rational constraints). (b) CN monodromy convergence across \code{k_steps} $\in \{64, 80, 320, 640, 1280\}$ alongside the Lean-checked $32\times 32$ Weyl contraction ceiling $\rho_{\mathrm{rig}} \le 0.348$ on the exported FP64 matrix $M_{640}$ of \code{champion_2a_pulse} ($\rho = 0.274406$).}
+  \label{fig:lean}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+\textbf{Certificate Theorem} & \textbf{Compact Instance Certified} & \textbf{Dim / Scale} & \textbf{Quant.\ / $E_{\mathrm{bg}}$ Res.} & \textbf{Cont.\ Opt.} & \textbf{Lean 4 Cert.\ Bound} & \textbf{SDD} \\
+\midrule
+\lean{staticLTI_cert_bound} & Static LTI (\lean{Fin 24}, $n_x=6, K=2$) & $25\times 25$, \code{1e4} & \code{2.9e-15 / 2.8e-14} & $D^*=0.5655$ & \textbf{$\le 597/1000 = 0.597$} & 0.179 \\
+\lean{floquetCool_cert_bound} & Floquet (\lean{Fin 24}, $n_t=4$ DFT, $P\le 0$) & $25\times 25$, \code{1.6e5} & \textbf{\code{4.7e-14 / 1.8e-15}} & $D^*=0.5922$ & \textbf{$\le 611/1000 = 0.611$} & 0.518 \\
+\lean{chordal_cert_bound} & Sparse 2-clique (\lean{Fin 8}, \lean{SparsePSD}) & $2\times 7\times 7$ & \code{2.9e-15 / 3.5e-15} & $D^*=0.7183$ & \textbf{$\le 774/1000 = 0.774$} & 0.829 \\
+\lean{champion_lyapunov_...} & Champ.\ \code{2A} FP64 $M_{640}$ (\code{k=640}) & $32\times 32$ ($\times 4$) & $\delta=3.16\mathrm{e}{-4} < 3.3\mathrm{e}{-4}$ & $\rho=0.2744$ & \textbf{$\|M_{640}x\|_P \le 0.348\|x\|_P$} & 0.899 \\
+\bottomrule
+\end{tabular}
+\caption{Compact machine-checked Lean~4.36.0 certificates (\code{wave3_lean_export_meta.json}, pure kernel \lean{decide}, \code{0 sorry}, \code{0 native_decide}, \lean{[propext, Classical.choice, Quot.sound]}; QCQP certs cover \lean{Fin 24}/\lean{Fin 8} instances, not the full Section~\ref{sec:qcqp} atlases).}
+\label{tab:lean_certs}
+\end{table*}
+
+\subsection{Transparent Trusted Computing Base (TCB)}
+\label{subsec:tcb}
+
+Table~\ref{tab:tcb} strictly separates what is proved inside Lean~4's kernel from the explicit premises and Python bridges outside the kernel. In particular, \lean{CauchyFloquetNoGo.lean} (22 theorems) is an \emph{algebraic and measure-theoretic proof skeleton}---NOT a Lean proof of complex-analytic PDE scattering theory: it passes $\mu = 1$ explicitly into \lean{hFaraday1}, proves DC harmonic decoupling ($E_\perp = 0$) independently in the output tuple, and links the wavelength-domain function $S_{00}$ to the DC derivative value $S'_{00}(0)$ solely through the explicit finite-zero Cauchy--Blaschke premise \lean{hCauchy} (without formalizing \lean{HasDerivAt} or singular inner factors). The pure-algebraic unit-sample lemma is named candidly \lean{harmonicMean_unit_permeability}.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}p{0.21\textwidth}p{0.38\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Lean 4 Module} & \textbf{Machine-Checked Inside Lean 4 Kernel} & \textbf{Explicit Premises / TCB Outside Kernel} \\
+\midrule
+\lean{ShlivinskiHadadCheck} (7 thms) & Rozanov constant bounds, parallel $RL$ equivalence, harmonic $\le$ arithmetic mean, $|S_{00}| \le R_{\mathrm{tot}}$ log hierarchy, exact discrete $D$--$B$ Yee energy balance. & Physical identification of discrete Yee fields with continuum Maxwell fields. \\
+\midrule
+\lean{CauchyFloquetNoGo} (22 thms, \emph{proof skeleton}) & Discrete Faraday+PEC induction, $O(\omega_0)$ telescoping ($S'_{00}(0) = -2id\mu_{\mathrm{eff}}$), Blaschke factor algebra, Lebesgue \lean{setIntegral} hierarchy, syntactic \code{(a)->(b)->(c)} wiring. & Complex-analytic \lean{hCauchy} (no \lean{HasDerivAt} link or singular factor), \lean{hStable}, \lean{hNoGain} ($|S_{00}| \le 1$), $\mu = 1$ passed in \lean{hFaraday1}, and $\Omega d \to \infty$ limit for $\mu(t)$. \\
+\midrule
+\lean{FloquetQCQPCert} + 3 Certs (7 thms) & Weak duality (\lean{bound_of_certMatrix_psd}), exact integer Rump--Gershgorin SDD \& chordal scatter via kernel \lean{decide}, rational bounds on compact \lean{Fin 24}/\lean{Fin 8} \lean{IntMixedQCQP}s. & Python export of rounded rational matrices (\code{Obj, Eq, Le}); $n_t=4$ DFT gives $E_{\mathrm{bg}}$ residual $1.78\times 10^{-15}$ (theorem applies to exact solutions of the rounded constraints; no Lean feasibility witness). \\
+\midrule
+\lean{LyapunovStabilityCert} + Cert (7 thms) & Exact integer Rump--Gershgorin proofs of $P \succ 0$, $\alpha I \prec P \prec \beta I$, $\hat{\rho}^2 P - \hat{M}^T P \hat{M} \succ 0$, exponential decay, and Weyl contraction $\|M_{640} x\|_P \le 0.348\|x\|_P$. & SciPy FP64 assembly of the \code{k=640} CN monodromy $M_{640}$ and operator-2-norm rounding margin \lean{hDelta} ($\le 33/100000$; covers rounding only, not PDE discretization error). \\
+\bottomrule
+\end{tabular}
+\caption{Trusted Computing Base (TCB) and formalization scope across \code{lean_c19/} (43 audited theorems in \code{scripts/check_axioms.lean}, \code{0 sorry}, \code{0 native_decide}, standard axioms \lean{[propext, Classical.choice, Quot.sound]} only).}
+\label{tab:tcb}
+\end{table*}
+
+% =============================================================================
+\section{Reproducibility \& Hardware Outlook}
+\label{sec:outlook}
+
+All Python solvers, JSON artifacts, Lean~4.36.0 proofs, vector figure generators, and the interactive explorer are released at \code{\PaperRelease} in \PaperRepo{} and \PaperShowcase. Every result reproduces on a standard CPU (zero GPU, $< 2.5$~GiB RAM; requires Python~3.12+ and \code{elan} for Lean~4.36.0) via:
+\begin{quote}
+\code{bash verify_all.sh}
+\end{quote}
+which runs the physics/phase/gain audits ($\sim 17$~s), checks JSON monotonicity and Gate~4, automatically fetches the prebuilt Mathlib cache (\code{lake exe cache get}) on first setup if missing, compiles \code{lean_c19/}, and audits all 43 theorems in \code{scripts/check_axioms.lean} ($\sim 30$~s after first-time Mathlib cache setup). Full solver regeneration finishes in under 6 minutes on a single CPU core.
+
+Three concrete extensions follow directly: (1) replacing Solver~2's quasi-static evanescent CN verifier with an independent full-wave volumetric 2D FDTD/FEM validation of the $10\times$ 3-harmonic varactor metagrating; (2) adding commercial varactor diode parasitics (series resistance $R_s$ and package capacitance $C_p$) to quantify hardware-limited CW Bode--Fano gains in S/C/X-band; and (3) assembling small Yee--Floquet stencils and rational feasibility witnesses directly inside Lean~4 while connecting \lean{CauchyFloquetNoGo} to Mathlib's complex analysis library.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

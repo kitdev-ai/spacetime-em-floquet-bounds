@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spacetime-EM Floquet Bounds &amp; Lean 4 Certification — v1.0.0</title>
-  <meta name="description" content="Machine-verified Cauchy-Floquet bounds, strictly monotonic 1D &amp; 2D sparse Floquet-QCQP dual SDPs, realistic 4x-10x 2D varactor metagratings, and 43 standalone Lean 4.36.0 theorems." />
+  <title>Spacetime-EM Floquet Bounds &amp; Lean 4 Certificates — v1.0.1</title>
+  <meta name="description" content="Conditional Cauchy-Floquet limits, strictly monotonic 1D &amp; 2D sparse Floquet-QCQP duals, 2D lossless-varactor metagrating realization, and 43 standalone Lean 4.36.0 theorems." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -34,43 +34,43 @@
     <section class="hero">
       <div class="container">
         <div class="pill-row">
-          <span class="pill accent">Release v1.0.0</span>
+          <span class="pill accent">Release v1.0.1</span>
           <span class="pill green">Lean 4.36.0 · 43/43 Theorems · 0 sorry · 0 native_decide</span>
-          <span class="pill orange">2D 10&times; Varactor: 1.690&times;&pi; Carrier / 1.185&times;&pi; Total</span>
+          <span class="pill orange">2D 10&times; Varactor: 1.185&times;&pi; Total / 1.690&times;&pi; Carrier</span>
           <span class="pill">0% QCQP Monotonicity Violations · 100% CPU-Only</span>
         </div>
-        <h1>Machine-Verified Cauchy&ndash;Floquet Bounds, Sparse Floquet-QCQP, and Realizable 2D Varactor Metagratings</h1>
+        <h1>Spacetime-Modulated Electromagnetic Absorbers Beyond Classical Bounds</h1>
         <p class="hero-sub">
-          A referee-hardened analytical, multi-solver computational, convex-duality, and standalone Lean&nbsp;4.36.0 framework
-          pinpointing exactly when periodic spacetime modulation can&mdash;and cannot&mdash;surpass classical Rozanov
-          (<em>d&lambda;/d</em>) and Bode&ndash;Fano (<em>d&omega;</em>) absorption limits.
+          Conditional Cauchy&ndash;Floquet limits, sparse Floquet-QCQP duals, a 2D periodic varactor metagrating realization
+          of the Shlivinski&ndash;Hadad ceiling, and Lean&nbsp;4.36.0 compact certificates clarifying when periodic modulation
+          can&mdash;and cannot&mdash;surpass Rozanov (<em>d&lambda;/d</em>) and Bode&ndash;Fano (<em>d&omega;</em>) bounds.
         </p>
         <div class="cta-row">
           <a class="btn primary" href="spacetime_em_floquet_bounds.pdf" target="_blank" rel="noopener">Read 8-Page Paper (PDF)</a>
-          <a class="btn" href="https://github.com/kitdev-ai/spacetime-em-floquet-bounds" target="_blank" rel="noopener">GitHub Repo (v1.0.0)</a>
+          <a class="btn" href="https://github.com/kitdev-ai/spacetime-em-floquet-bounds" target="_blank" rel="noopener">GitHub Repo (v1.0.1)</a>
           <a class="btn" href="#repro">Run CPU Verification</a>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Non-Magnetic CW Invariant</div>
+            <div class="kpi-label">Conditional CW Invariant</div>
             <div class="kpi-val accent">&mu;<sub>eff</sub> &equiv; 1.000000000</div>
-            <div class="kpi-note">Max error 1.06&times;10<sup>&minus;9</sup> across &Omega;d &isin; [0.01, 20]; sub-threshold gain counterexample max|S<sub>00</sub>| = 1.1006</div>
+            <div class="kpi-note">Err &le; 1.06&times;10<sup>&minus;9</sup> (&mu;&equiv;1); modulated &mu;(t) dips to 1.523; gain counterexample max|S<sub>00</sub>|=1.1006</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">10&times; 2D Varactor Flagship</div>
-            <div class="kpi-val orange">1.690&times;&pi; / 1.185&times;&pi;</div>
-            <div class="kpi-note">3-harmonic CW carrier / total (+18.4% vs sinusoid) at fixed G<sub>eff</sub> = 1.0; CW Rozanov 0.992&times; &le; 1</div>
+            <div class="kpi-label">10&times; 2D Varactor (Lossless Model)</div>
+            <div class="kpi-val orange">1.185&times;&pi; Total / 1.690&times;&pi;</div>
+            <div class="kpi-note">3-harmonic CW total (+18.4% vs sinusoid 1.001&times;&pi;) &amp; carrier at G<sub>eff</sub>=1.0; CW Rozanov 0.992&times;&le;1</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">1D &amp; 2D Floquet-QCQP Atlas</div>
-            <div class="kpi-val teal">1.000&times;&ndash;1.54&times; Gaps</div>
-            <div class="kpi-note">100% strict monotonicity (0% violations); +10.82% (1D K=4) &amp; +13.48% (2D K=3) tightening</div>
+            <div class="kpi-label">1D &amp; 2D Floquet-QCQP Duals</div>
+            <div class="kpi-val teal">0% Violations · A<sub>ref</sub> &le; B<sub>LTI</sub></div>
+            <div class="kpi-note">+10.82% (1D K=4) &amp; +13.48% (2D K=3) tightening; no exhibited design exceeds static B<sub>LTI</sub></div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Lean 4.36.0 Kernel Audit</div>
             <div class="kpi-val green">43 / 43 Theorems</div>
-            <div class="kpi-note">Exact n<sub>t</sub>=4 DFT defect 1.78&times;10<sup>&minus;15</sup>; 32&times;32 Lyapunov &rho;<sub>rig</sub> &le; 0.348 (k=640)</div>
+            <div class="kpi-note">Compact Fin 24/8 QCQPs (E<sub>bg</sub> res. 1.78&times;10<sup>&minus;15</sup>), FP64 M<sub>640</sub> Lyapunov &rho;<sub>rig</sub>&le;0.348, proof skeleton</div>
           </div>
         </div>
       </div>
@@ -81,23 +81,75 @@
       <div class="container">
         <div class="sec-head">
           <div>
-            <h2>1. Cauchy&ndash;Floquet Non-Magnetic CW No-Go &amp; 4-Regime Explorer</h2>
+            <h2>1. Conditional Cauchy&ndash;Floquet CW Ceiling, Literature Context &amp; 4-Regime Explorer</h2>
             <p class="sec-desc">
-              For &mu; &equiv; 1, DC Faraday integration locks &mu;<sub>eff</sub> &equiv; 1 at all finite &Omega;, while modulated &mu;(t) interpolates from arithmetic mean 2.0 to harmonic mean 1.6 only as &Omega;d &rarr; &infin;. Passive scattering (|S<sub>00</sub>| &le; 1 on &Ropf;) is an independent hypothesis.
+              For 1D non-magnetic (&mu; &equiv; 1) slabs, DC Faraday integration locks &mu;<sub>eff</sub> &equiv; 1 at all finite &Omega;, while modulated &mu;(t) exhibits non-monotonic interpolation (dipping to 1.523 below 1.600 before approaching 1.600 as &Omega;d &rarr; &infin;). Passive scattering (|S<sub>00</sub>| &le; 1 on &Ropf;) is an independent hypothesis of Proposition&nbsp;1.
             </p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <h3>Literature Comparison: Pulsed vs. Continuous-Wave Beyond-Bound Regimes</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Work</th>
+                  <th>Excitation</th>
+                  <th>Reflection Quantity</th>
+                  <th>Band / Domain</th>
+                  <th>Modulated Param.</th>
+                  <th>Key Result / Scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="wrap"><strong>Hayran &amp; Monticone</strong> (2024, <code>2305.07235</code>)</td>
+                  <td class="wrap">Broadband pulse</td>
+                  <td class="wrap">Input-dependent pulsed R<sub>eff</sub>(&omega;)</td>
+                  <td class="wrap">Normalized / optical (d&lambda;/d)</td>
+                  <td class="wrap">Drude &omega;<sub>p</sub>(t)</td>
+                  <td class="wrap">Pulsed beyond-Rozanov absorption (Gate 0 checks CW &mu;<sub>eff</sub>, balance &amp; stability on their Drude parameters).</td>
+                </tr>
+                <tr>
+                  <td class="wrap"><strong>Wang, Li, Mirmoosa &amp; Wang</strong> (Nov 2026, <code>2611.38686</code>)</td>
+                  <td class="wrap">Broadband pulse (exp. waveguide)</td>
+                  <td class="wrap">Coherent harmonic-sum pulsed &Gamma;<sub>eff</sub>(&omega;) = V<sub>ref</sub>/V<sub>inc</sub></td>
+                  <td class="wrap">0.5&ndash;1.5 GHz (d&lambda;/d)</td>
+                  <td class="wrap">Non-binary varactor C(t)</td>
+                  <td class="wrap">Experimental mushroom metasurface: <strong>40.93</strong> vs. 19.74 (2.07&times; Rozanov). Pulsed metric does not contradict passive CW bounds.</td>
+                </tr>
+                <tr>
+                  <td class="wrap"><strong>Shlivinski &amp; Hadad</strong> (2018; Dec 2026, <code>2612.38205</code>)</td>
+                  <td class="wrap">Short pulse (2018); CW LTV (2026)</td>
+                  <td class="wrap">Carrier S<sub>00</sub> &amp; total R<sub>tot</sub> via Zadeh function</td>
+                  <td class="wrap">Frequency domain (d&omega;)</td>
+                  <td class="wrap">Lumped R&parallel;C(t) / R&parallel;L(t)</td>
+                  <td class="wrap">Universal harmonic-mean CW bounds on carrier and total reflection.</td>
+                </tr>
+                <tr class="highlight">
+                  <td class="wrap"><strong>This work (v1.0.1)</strong></td>
+                  <td class="wrap">CW steady state + 16-phase pulse audit</td>
+                  <td class="wrap">Carrier |S<sub>00</sub>|, total R<sub>tot</sub>, Ohmic, &amp; pulsed R<sub>eff</sub> side-by-side</td>
+                  <td class="wrap">Both d&lambda;/d &amp; d&omega;</td>
+                  <td class="wrap">1D &epsilon;,&sigma;,&mu;(t); 2D slot C(t)</td>
+                  <td class="wrap">Conditional CW ceiling (|S<sub>00</sub>|&le;1), 2D realization of Shlivinski&ndash;Hadad ceiling, Floquet-QCQP duals, compact Lean 4 certs.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <h3>Finite-&Omega; Modulated &mu;(t) vs. &mu; &equiv; 1 Invariant</h3>
+            <h3>Finite-&Omega; Non-Monotonic &mu;(t) vs. &mu; &equiv; 1 Invariant</h3>
             <div class="card-meta">Direct 1D coupled-harmonic FDFD sweep (<code>referee_p0_audits.json</code>, d=0.2, n<sub>x</sub>=40, N<sub>H</sub>=8)</div>
             <div id="chart-mu-sweep" class="chart-box" aria-label="Modulated permeability interpolation chart"></div>
             <div class="callout warn">
               <strong>Sub-Threshold Parametric Gain Proof:</strong> Even when strictly Floquet-stable
               (<code>&rho;(M) = 0.9266 &lt; 1</code> at k=640, <code>N_UHP = 0</code>), time-varying &epsilon;(x,t) &gt; 0 produces
               <code>max|S<sub>00</sub>| = 1.1006 &gt; 1</code> at &omega; = 3.868 (<code>w_pump = +0.771</code>). Thus
-              <code>|S<sub>00</sub>(&omega;)| &le; 1</code> must be stated as an independent hypothesis in Theorem&nbsp;1.
+              <code>|S<sub>00</sub>(&omega;)| &le; 1</code> must be stated as an explicit condition in Proposition&nbsp;1.
             </div>
           </div>
 
@@ -144,7 +196,7 @@
               <div class="callout ok" style="margin-top:10px;">
                 <strong>Key Physical Takeaway:</strong> At &Delta;t<sub>0</sub> = 0.25&nbsp;T, Ohmic absorption is virtually identical
                 (<code>0.715</code> vs <code>0.714</code>), yet <code>I_pulse</code> drops 38% (<code>21.913 &rarr; 13.636</code>).
-                Converged monodromy: <code>&rho;(M) = 0.0309</code> (k=640), Yee vs SBP-RK4 FSV GDM = <code>0.0066</code>.
+                Converged monodromy: <code>&rho;(M) = 0.0309</code> (k=640), Yee vs SBP-RK4 FSV-like GDM = <code>0.0066</code>.
               </div>
             </div>
           </div>
@@ -157,9 +209,9 @@
       <div class="container">
         <div class="sec-head">
           <div>
-            <h2>3. Realistic 4&times;&ndash;10&times; 2D Periodic Varactor Spacetime Metagrating</h2>
+            <h2>3. 2D Periodic Lossless-Varactor Metagrating (4&times;&ndash;10&times; Realization)</h2>
             <p class="sec-desc">
-              Fixed matched load G<sub>eff</sub> = 1.0, strictly normalized to un-gameable ceilings &pi;/C&#772;<sub>eff</sub> = 3.142 and &pi;/C<sub>tot</sub> = 2.980, with wavelength-domain CW Rozanov (0.992&times; &le; 1) reported side-by-side.
+              2D periodic numerical realization of the Shlivinski&ndash;Hadad harmonic-mean ceiling (lossless-varactor model omitting diode R<sub>s</sub>, C<sub>p</sub>; fixed matched load G<sub>eff</sub> = 1.0). Normalized strictly to &pi;/C&#772;<sub>eff</sub> = 3.142 (with &pi;/C<sub>tot</sub> = 2.980 and static twin 2.915 alongside); wavelength-domain CW Rozanov (0.992&times; &le; 1) reported side-by-side.
             </p>
           </div>
         </div>
@@ -190,8 +242,8 @@
                   <th>Ratio</th>
                   <th>Waveform</th>
                   <th class="num">SH Ceiling</th>
-                  <th class="num">I<sub>BF,0</sub> (&times;&pi; / &times;&pi;/C<sub>tot</sub>)</th>
                   <th class="num">I<sub>BF,tot</sub> (&times;&pi; / &times;&pi;/C<sub>tot</sub>)</th>
+                  <th class="num">I<sub>BF,0</sub> (&times;&pi; / &times;&pi;/C<sub>tot</sub>)</th>
                   <th class="num">I<sub>Roz,0</sub> (&times;2&pi;&sup2;)</th>
                   <th class="num">I<sub>Roz,tot</sub> (&times;2&pi;&sup2;)</th>
                 </tr>
@@ -210,7 +262,7 @@
           <div>
             <h2>4. Strictly Monotonic 1D &amp; 2D Sparse Floquet-QCQP Dual SDP Atlas</h2>
             <p class="sec-desc">
-              100% strict mathematical monotonicity (0% violations) via descending warm-start L-BFGS and exact Floquet-to-LTI Schur projection, with Verlan blueprints closing bound&ndash;design gaps to 1.000&times;&ndash;1.54&times;.
+              100% strict mathematical monotonicity (0% violations) via descending warm-start L-BFGS and exact Floquet-to-LTI Schur projection. Explicit A<sub>ref</sub>/B<sub>LTI</sub> comparison shows no exhibited refined design exceeds the static bound B<sub>LTI</sub> (1.0002&times; at 2D 0.30 closes onto a static-achievable point).
             </p>
           </div>
         </div>
@@ -237,8 +289,9 @@
                   <th class="num">P<sub>pump</sub><sup>max</sup></th>
                   <th class="num">B<sub>LTI</sub></th>
                   <th class="num">B<sub>Floquet</sub></th>
-                  <th class="num">A<sub>verlan,ref</sub></th>
-                  <th class="num">Gap</th>
+                  <th class="num">A<sub>ref</sub></th>
+                  <th class="num">A<sub>ref</sub> / B<sub>LTI</sub></th>
+                  <th class="num">B<sub>Flq</sub> / A<sub>ref</sub></th>
                   <th class="num">max w<sub>pump</sub></th>
                   <th>Gate 4</th>
                 </tr>
@@ -264,8 +317,8 @@
 
         <div class="grid-2">
           <div class="card">
-            <h3>4 Concrete Kernel-Checked Certificates</h3>
-            <div class="card-meta">Pure kernel <code>decide</code> via Rump&ndash;Gershgorin strict diagonal dominance &amp; chordal <code>SparsePSD</code></div>
+            <h3>4 Concrete Compact Kernel-Checked Certificates</h3>
+            <div class="card-meta">Pure kernel <code>decide</code> on compact <code>Fin 24</code> / <code>Fin 8</code> instances (not the full Section 4 atlases) &amp; 32&times;32 FP64 M<sub>640</sub></div>
             <div class="table-wrap">
               <table id="table-lean-certs">
                 <thead>
@@ -280,15 +333,15 @@
               </table>
             </div>
             <div class="callout ok">
-              <strong>Zero-Defect Gaussian-Integer DFT (n<sub>t</sub>=4):</strong> Replacing 3-point DFT roots with
-              exact Gaussian integers <code>{1, &minus;i, &minus;1, i}</code> eliminated the <code>1.16&times;10<sup>&minus;4</sup></code>
-              physical constraint defect on <code>E_bg</code> down to <code>1.78&times;10<sup>&minus;15</sup></code>.
+              <strong>n<sub>t</sub>=4 Gaussian-Integer DFT (Fin 24):</strong> Replacing 3-point DFT roots with
+              exact Gaussian integers <code>{1, &minus;i, &minus;1, i}</code> lowered the physical <code>E_bg</code> residual
+              from <code>1.16&times;10<sup>&minus;4</sup></code> to <code>1.78&times;10<sup>&minus;15</sup></code> (theorem applies to exact solutions of the rounded rational constraints).
             </div>
           </div>
 
           <div class="card">
-            <h3>Monodromy k<sub>steps</sub> Convergence &amp; 32&times;32 Lyapunov Bound</h3>
-            <div class="card-meta">Converged at <code>k = 640</code> (<code>&rho; = 0.274406</code>); Weyl contraction <code>&Vert;M<sub>true</sub>x&Vert;<sub>P</sub> &le; 0.348&Vert;x&Vert;<sub>P</sub></code></div>
+            <h3>Monodromy k<sub>steps</sub> Convergence &amp; 32&times;32 M<sub>640</sub> Lyapunov Bound</h3>
+            <div class="card-meta">Exported SciPy FP64 <code>k = 640</code> matrix M<sub>640</sub> (<code>&rho; = 0.274406</code>); Weyl contraction <code>&Vert;M<sub>640</sub>x&Vert;<sub>P</sub> &le; 0.348&Vert;x&Vert;<sub>P</sub></code> (rounding margin only)</div>
             <div id="chart-monodromy" class="chart-box" aria-label="Monodromy convergence chart"></div>
           </div>
         </div>
@@ -316,18 +369,18 @@
                 </tr>
                 <tr>
                   <td><code>CauchyFloquetNoGo</code> (22)</td>
-                  <td class="wrap"><strong>Proof skeleton:</strong> discrete Faraday+PEC induction, O(&omega;<sub>0</sub>) telescoping (S'<sub>00</sub>(0) = &minus;2id&mu;<sub>eff</sub>), Blaschke algebra, Lebesgue <code>setIntegral</code> hierarchy, wired (a)&rarr;(b)&rarr;(c) composition.</td>
-                  <td class="wrap">Cauchy&ndash;Blaschke sum-rule premise (<code>hCauchy</code>), non-DC operator injectivity (<code>hStable</code>), independent passive-scattering premise (<code>hNoGain</code>), and &Omega;d &rarr; &infin; limit for modulated &mu;(t).</td>
+                  <td class="wrap"><strong>Proof skeleton:</strong> discrete Faraday+PEC induction, O(&omega;<sub>0</sub>) telescoping (S'<sub>00</sub>(0) = &minus;2id&mu;<sub>eff</sub>), Blaschke algebra, Lebesgue <code>setIntegral</code> hierarchy, syntactic (a)&rarr;(b)&rarr;(c) wiring.</td>
+                  <td class="wrap">Complex-analytic <code>hCauchy</code> (no <code>HasDerivAt</code> link or singular factor), <code>hStable</code>, <code>hNoGain</code> (|S<sub>00</sub>|&le;1), &mu;=1 passed in <code>hFaraday1</code>, and &Omega;d &rarr; &infin; limit for &mu;(t).</td>
                 </tr>
                 <tr>
                   <td><code>FloquetQCQPCert</code> + 3 Certs (7)</td>
-                  <td class="wrap">Weak duality (<code>bound_of_certMatrix_psd</code>), exact integer Rump&ndash;Gershgorin SDD &amp; chordal scatter identity via pure kernel <code>decide</code>, rational bounds on <code>IntMixedQCQP</code>.</td>
-                  <td class="wrap">Python export of discrete Yee&ndash;Floquet FDFD constraint matrices (n<sub>t</sub>=4 Gaussian-integer DFT guarantees quantization error &lt; 10<sup>&minus;13</sup> and E<sub>bg</sub> residual 1.78&times;10<sup>&minus;15</sup>).</td>
+                  <td class="wrap">Weak duality (<code>bound_of_certMatrix_psd</code>), exact integer Rump&ndash;Gershgorin SDD &amp; chordal scatter via kernel <code>decide</code>, rational bounds on compact <code>Fin 24</code>/<code>Fin 8</code> <code>IntMixedQCQP</code>s.</td>
+                  <td class="wrap">Python export of rounded rational matrices (n<sub>t</sub>=4 DFT gives E<sub>bg</sub> residual 1.78&times;10<sup>&minus;15</sup>; theorem applies to exact solutions of the rounded constraints; no Lean feasibility witness).</td>
                 </tr>
                 <tr>
                   <td><code>LyapunovStabilityCert</code> + Cert (7)</td>
-                  <td class="wrap">Exact integer Rump&ndash;Gershgorin proofs of P &succ; 0, &alpha;I &prec; P &prec; &beta;I, &rho;&#770;&sup2;P &minus; M&#770;<sup>T</sup>PM&#770; &succ; 0, exponential decay, and Weyl contraction &Vert;M<sub>true</sub>x&Vert;<sub>P</sub> &le; 0.348&Vert;x&Vert;<sub>P</sub>.</td>
-                  <td class="wrap">SciPy FP64 assembly of converged k=640 CN monodromy M<sub>true</sub> and operator-2-norm bound <code>hDelta</code> (&Vert;M<sub>true</sub> &minus; M&#770;&Vert;<sub>2</sub> &le; 33/100000).</td>
+                  <td class="wrap">Exact integer Rump&ndash;Gershgorin proofs of P &succ; 0, &alpha;I &prec; P &prec; &beta;I, &rho;&#770;&sup2;P &minus; M&#770;<sup>T</sup>PM&#770; &succ; 0, exponential decay, and Weyl contraction &Vert;M<sub>640</sub>x&Vert;<sub>P</sub> &le; 0.348&Vert;x&Vert;<sub>P</sub>.</td>
+                  <td class="wrap">SciPy FP64 assembly of k=640 CN monodromy M<sub>640</sub> and operator-2-norm rounding margin <code>hDelta</code> (&le; 33/100000; covers rounding only, not PDE discretization error).</td>
                 </tr>
               </tbody>
             </table>
@@ -351,13 +404,14 @@
         <div class="grid-2">
           <div class="card">
             <div class="code-head">
-              <h3 style="margin:0;">One-Command Verification (~30 s, CPU-Only)</h3>
+              <h3 style="margin:0;">One-Command Verification (~30 s After Mathlib Cache Setup)</h3>
               <button class="copy-btn" type="button" data-copy-target="cmd-quick">Copy</button>
             </div>
-            <pre id="cmd-quick" class="code-block">git clone https://github.com/kitdev-ai/spacetime-em-floquet-bounds.git
+            <pre id="cmd-quick" class="code-block"># Prerequisite: Python 3.12+ and Lean toolchain manager `elan`
+git clone https://github.com/kitdev-ai/spacetime-em-floquet-bounds.git
 cd spacetime-em-floquet-bounds
-python3 -m pip install -r release/requirements.txt
-bash release/verify_all.sh</pre>
+python3 -m pip install -r requirements.txt
+bash verify_all.sh   # auto-fetches Mathlib cache on first run</pre>
 
             <div class="code-head" style="margin-top:14px;">
               <h3 style="margin:0;">Standalone Lean 4.36.0 Kernel Audit</h3>
@@ -371,20 +425,20 @@ lake env lean scripts/check_axioms.lean</pre>
 
           <div class="card">
             <div class="code-head">
-              <h3 style="margin:0;">BibTeX Citation (Release v1.0.0)</h3>
+              <h3 style="margin:0;">BibTeX Citation (Release v1.0.1)</h3>
               <button class="copy-btn" type="button" data-copy-target="cmd-bib">Copy</button>
             </div>
             <pre id="cmd-bib" class="code-block">@software{kitdevai2026floquetbounds,
   author  = {Mohit (kitdev-ai)},
-  title   = {Machine-Verified Cauchy--Floquet Bounds, Sparse Floquet-QCQP,
-             and Realizable 2D Varactor Metagratings Beyond Classical Limits},
-  version = {v1.0.0},
+  title   = {Spacetime-Modulated Electromagnetic Absorbers Beyond Classical Bounds:
+             Conditional Cauchy--Floquet Limits, Sparse Floquet-QCQP Duals, and Lean-Checked Certificates},
+  version = {v1.0.1},
   year    = {2026},
   url     = {https://github.com/kitdev-ai/spacetime-em-floquet-bounds}
 }</pre>
             <div class="callout" style="margin-top:12px;">
               <strong>Dual Licensing:</strong> All Python solvers, Lean&nbsp;4 formalizations, and verification scripts are
-              Apache-2.0; the 8-page paper, vector figures, and documentation are CC-BY-4.0.
+              Apache-2.0 (<code>LICENSE</code>); the 8-page paper, vector figures, and documentation are CC-BY-4.0 (<code>LICENSES/CC-BY-4.0.txt</code>).
             </div>
           </div>
         </div>
@@ -394,7 +448,7 @@ lake env lean scripts/check_axioms.lean</pre>
 
   <footer>
     <div class="container footer-row">
-      <div><strong>Mohit (kitdev-ai)</strong> &middot; Independent Research / EM Discovery Lab &middot; Release <code>v1.0.0</code> (Dec 30, 2026)</div>
+      <div><strong>Mohit (kitdev-ai)</strong> &middot; Independent Research / EM Discovery Lab &middot; Release <code>v1.0.1</code> (Dec 30, 2026)</div>
       <div>
         <a href="https://github.com/kitdev-ai/spacetime-em-floquet-bounds" target="_blank" rel="noopener">GitHub</a> &middot;
         <a href="spacetime_em_floquet_bounds.pdf" target="_blank" rel="noopener">Paper PDF</a> &middot;

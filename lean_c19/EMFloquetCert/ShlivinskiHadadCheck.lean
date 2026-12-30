@@ -39,7 +39,7 @@ theorem rozanov_const_bounds :
 
 /-- Theorem 2 (Rozanov–Bode–Fano Parallel RL Equivalence):
     With effective slab inductance `L_eff = μ₀ * μ_s * d` and vacuum impedance `R_eff = μ₀ * c`,
-    the Bode–Fano ceiling `π * L_eff / R_eff` equals the Rozanov frequency ceiling `π * μ_s * d / c`. -/
+    the Bode–Fano ceiling `π * L_eff / R_eff` equals the Rozanov ceiling `π * μ_s * d / c`. -/
 theorem rozanov_eq_parallel_RL_bode_fano {μ₀ μ_s d c : ℝ} (hμ₀ : μ₀ ≠ 0) (hc : c ≠ 0) :
     Real.pi * (μ₀ * μ_s * d) / (μ₀ * c) = Real.pi * μ_s * d / c := by
   field_simp [hμ₀, hc]
@@ -54,13 +54,13 @@ theorem static_rozanov_beats_iff {I_val Q_lb ε_quad μ_s : ℝ}
 
 /-- Theorem 4 (Exact Shlivinski–Hadad Harmonic-Mean ≤ Arithmetic-Mean Inequality):
     For any `N ≥ 1` and strictly positive periodic samples `c : Fin N → ℝ`,
-    the harmonic mean `N / (∑ k, (c k)⁻¹)` is bounded above by the arithmetic mean `(∑ k, c k) / N`. -/
+    the harmonic mean `N / (∑ k, (c k)⁻¹)` is ≤ the arithmetic mean `(∑ k, c k) / N`. -/
 theorem harmonic_mean_le_arith_mean {N : ℕ} (hN : 0 < N) (c : Fin N → ℝ)
     (hc : ∀ k : Fin N, 0 < c k) :
     (N : ℝ) / (∑ k : Fin N, (c k)⁻¹) ≤ (∑ k : Fin N, c k) / (N : ℝ) := by
   have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
   have hinv_pos : 0 < ∑ k : Fin N, (c k)⁻¹ := by
-    haveI : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
+    have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
     exact Finset.sum_pos (fun k _ => inv_pos.mpr (hc k)) Finset.univ_nonempty
   -- Cauchy–Schwarz on `a_k = √(c k)` and `b_k = 1 / √(c k)`:
   -- `(∑ 1)^2 = (∑ a_k b_k)^2 ≤ (∑ a_k^2) * (∑ b_k^2) = (∑ c_k) * (∑ c_k⁻¹)`.
@@ -96,7 +96,7 @@ theorem carrier_log_refl_ge_total_log_refl {r0 r_tot : ℝ}
 /-- Theorem 6 (Exact Discrete D–B Yee Staggered Energy & Pump-Work Identity, Blueprint Eq. 32):
     For `D_k = ε_k * E_k` and `D_{k+1} = ε_{k+1} * E_{k+1}`, the stored electric energy change
     `U_{k+1} - U_k = (1/2) (E_{k+1} D_{k+1} - E_k D_k)` splits identically into the
-    trapezoidal field-current work plus the exact discrete pump work `-(1/2) (ε_{k+1} - ε_k) E_k E_{k+1}`! -/
+    trapezoidal field-current work plus discrete pump work `-(1/2)(ε_{k+1} - ε_k) E_k E_{k+1}`! -/
 theorem discrete_db_yee_exact_energy_balance (ε₀ ε₁ E₀ E₁ : ℝ) :
     let D₀ := ε₀ * E₀
     let D₁ := ε₁ * E₁

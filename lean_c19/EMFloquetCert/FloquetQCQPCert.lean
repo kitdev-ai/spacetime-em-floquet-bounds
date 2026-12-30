@@ -6,7 +6,7 @@ import EMBounds.SparsePSD
 
 Extends `EMBounds.IntQCQP` to mixed equality (`g_k(x) = 0`, free multipliers `ν_k ∈ ℚ`)
 and inequality (`h_j(x) ≤ 0`, nonnegative multipliers `λ_j ≥ 0`) constraints for
-multi-harmonic Floquet-QCQP dual bounds (Blueprint 03 Section 6.2):
+multi-harmonic Floquet-QCQP dual bounds:
 
 1. `IntMixedQCQP`: Stores `eqCons : List IntQuadForm` (real-permittivity & cross-frequency
    shared-medium equalities) and `leCons : List IntQuadForm` (local modulation-box &

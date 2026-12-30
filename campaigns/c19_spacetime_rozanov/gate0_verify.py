@@ -3,7 +3,7 @@
 
 """Campaign 19 — Gate 0 Verification Script (Referee-Proof Anchors).
 
-Verifies all Gate 0 requirements from Moonshot Blueprint 03:
+Verifies all Gate 0 solver and stability requirements:
   1. Static LTI inhomogeneous multilayer Fresnel agreement (exact cell-averaged
      interfaces -> O(dx^2) spatial convergence) + eta_LTI < 1.0 + balance < 1e-13.
   2. Lossless multi-harmonic traveling-wave Manley-Rowe photon conservation (< 1e-13)
@@ -18,7 +18,7 @@ Verifies all Gate 0 requirements from Moonshot Blueprint 03:
             anchor — reproducing BOTH eta_BF_0 > 1.0 AND eta_BF_tot > 1.0 (up to 3.16x
             carrier and 2.15x total all-sideband!) with zero gain and zero instability!
   4. 3-way cross-solver agreement (Floquet FDFD vs. D-B CN-Yee FDTD vs. 4th-order
-     SBP-RK4, IEEE 1597.1 FSV GDM < 0.05) + full 5-layer stability audit (monodromy
+     SBP-RK4, FSV-like GDM < 0.05) + full 5-layer stability audit (monodromy
      rho(M) <= 0.95, discrete Lyapunov witness P, UHP pole winding N_UHP = 0,
      1,000-cycle broadband white-noise FDTD ringdown + BIBO, energy conservation < 1e-12).
 """
