@@ -1,0 +1,74 @@
+{
+  "elapsed_s": 1.36,
+  "static_lti_cert": {
+    "module": "StaticLTIBoundCert",
+    "path": "lean_c19/EMFloquetCert/Certificates/StaticLTIBoundCert.lean",
+    "n_real": 24,
+    "matrix_dim": 25,
+    "n_t": 1,
+    "denP": 10000,
+    "n_eq_active": 24,
+    "n_le_active": 12,
+    "max_coeff_quant_err": 2.9103830456733705e-15,
+    "max_eq_bg_err": 2.842170943040401e-14,
+    "max_le_bg_val": -0.062318754869186206,
+    "D_opt_fp64": 0.5655008819432821,
+    "tNum": 597,
+    "tDen": 1000,
+    "bound_certified": 0.597,
+    "sdd_margin": 0.17928868124530362
+  },
+  "floquet_qcqp_cert": {
+    "module": "FloquetQCQPBoundCert",
+    "path": "lean_c19/EMFloquetCert/Certificates/FloquetQCQPBoundCert.lean",
+    "n_real": 24,
+    "matrix_dim": 25,
+    "n_t": 4,
+    "denP": 160000,
+    "n_eq_active": 32,
+    "n_le_active": 18,
+    "max_coeff_quant_err": 4.656612873077393e-14,
+    "max_eq_bg_err": 1.7763568394002505e-15,
+    "max_le_bg_val": 0.0,
+    "D_opt_fp64": 0.5921580869362385,
+    "tNum": 611,
+    "tDen": 1000,
+    "bound_certified": 0.611,
+    "sdd_margin": 0.5183721239144561,
+    "verlan_abs": 0.5675821665449212,
+    "bg_abs": 0.5599406780319942
+  },
+  "chordal_clique_cert": {
+    "module": "ChordalCliqueBoundCert",
+    "path": "lean_c19/EMFloquetCert/Certificates/ChordalCliqueBoundCert.lean",
+    "n_real": 8,
+    "n_cliques": 2,
+    "clique_size": 7,
+    "D_opt_fp64": 0.7182583538065023,
+    "bound_certified": 0.774,
+    "clique_sdd_margins": [
+      0.8291969839071742,
+      0.8744186554071708
+    ]
+  },
+  "lyapunov_champion_cert": {
+    "module": "LyapunovChampionCert",
+    "path": "lean_c19/EMFloquetCert/Certificates/LyapunovChampionCert.lean",
+    "dim": 32,
+    "k_steps": 640,
+    "rho_true_fp64": 0.27440620851851777,
+    "rho_hat_rational": 0.345,
+    "delta_exact": 0.00031602365024683784,
+    "delta_cert": 0.00033,
+    "alpha_num": 907,
+    "beta_num": 31451,
+    "rho_rig_exact": 0.34694324485108485,
+    "rho_rig_cert_bound": 0.348,
+    "sdd_margins": {
+      "P": 0.9511676043795424,
+      "P_lo": 0.8993162475628238,
+      "P_hi": 0.9749357552724708,
+      "Q_lyap": 0.9737790274040768
+    }
+  }
+}

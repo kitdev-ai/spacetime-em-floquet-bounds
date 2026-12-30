@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these Lean 4 formalizations, Floquet-QCQP dual solvers, or 2D varactor metagrating results, please cite this release."
+title: "Machine-Verified Cauchy-Floquet Bounds, Sparse Floquet-QCQP, and Realizable 2D Varactor Metagratings Beyond Classical Limits"
+version: "1.0.0"
+date-released: "2026-12-30"
+authors:
+  - name: "Mohit (kitdev-ai)"
+    affiliation: "Independent Research / EM Discovery Lab"
+repository-code: "https://github.com/kitdev-ai/spacetime-em-floquet-bounds"
+url: "https://floquet.kitdev.ai"
+license: Apache-2.0
+keywords:
+  - spacetime-modulated electromagnetism
+  - Floquet metamaterials
+  - Rozanov bound
+  - Bode-Fano limit
+  - Floquet-QCQP semidefinite bounds
+  - varactor metagrating
+  - Lean 4
+  - formal verification
+  - Lyapunov stability

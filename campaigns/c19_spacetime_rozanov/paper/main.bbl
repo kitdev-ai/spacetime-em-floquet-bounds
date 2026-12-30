@@ -1,0 +1,109 @@
+\begin{thebibliography}{16}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Rozanov(2000)]{Rozanov2000}
+Konstantin~N. Rozanov.
+\newblock Ultimate thickness to bandwidth ratio of radar absorbers.
+\newblock \emph{IEEE Transactions on Antennas and Propagation}, 48\penalty0 (8):\penalty0 1230--1234, 2000.
+\newblock \doi{10.1109/8.884491}.
+
+\bibitem[Bode(1945)]{Bode1945}
+Hendrik~W. Bode.
+\newblock \emph{Network Analysis and Feedback Amplifier Design}.
+\newblock D.~Van Nostrand, New York, 1945.
+
+\bibitem[Fano(1950)]{Fano1950}
+Robert~M. Fano.
+\newblock Theoretical limitations on the broadband matching of arbitrary impedances.
+\newblock \emph{Journal of the Franklin Institute}, 249\penalty0 (1):\penalty0 57--83, 1950.
+\newblock \doi{10.1016/0016-0032(50)90006-8}.
+
+\bibitem[Manley and Rowe(1956)]{ManleyRowe1956}
+J.~M. Manley and H.~E. Rowe.
+\newblock Some general properties of nonlinear elements---{Part I}. {G}eneral energy relations.
+\newblock \emph{Proceedings of the IRE}, 44\penalty0 (7):\penalty0 904--913, 1956.
+\newblock \doi{10.1109/JRPROC.1956.275145}.
+
+\bibitem[Galiffi et~al.(2022)Galiffi, Tirole, Yin, Li, Vezzoli, Huidobro, Silveirinha, Sapienza, Al{\`u}, and Pendry]{Galiffi2022}
+Emanuele Galiffi, Romain Tirole, Shixiong Yin, Huanan Li, Stefano Vezzoli, Paloma~A. Huidobro, M{\'a}rio~G. Silveirinha, Riccardo Sapienza, Andrea Al{\`u}, and John~B. Pendry.
+\newblock Photonics of time-varying media.
+\newblock \emph{Advanced Photonics}, 4\penalty0 (1):\penalty0 014002, 2022.
+\newblock \doi{10.1117/1.AP.4.1.014002}.
+\newblock arXiv:2111.08640 [physics.optics].
+
+\bibitem[Shlivinski and Hadad(2018)]{ShlivinskiHadad2018}
+Amir Shlivinski and Yakir Hadad.
+\newblock Beyond the {B}ode--{F}ano bound: Wideband impedance matching for short pulses using temporal switching of transmission-line parameters.
+\newblock \emph{Physical Review Letters}, 121\penalty0 (20):\penalty0 204301, 2018.
+\newblock \doi{10.1103/PhysRevLett.121.204301}.
+\newblock arXiv:1805.03704 [physics.app-ph].
+
+\bibitem[Hayran and Monticone(2024)]{HayranMonticone2024}
+Zeki Hayran and Francesco Monticone.
+\newblock Beyond the {R}ozanov bound on electromagnetic absorption via periodic temporal modulations.
+\newblock \emph{Physical Review Applied}, 21\penalty0 (4):\penalty0 044007, 2024.
+\newblock \doi{10.1103/PhysRevApplied.21.044007}.
+\newblock arXiv:2305.07235 [physics.optics].
+
+\bibitem[Shlivinski and Hadad(2026)]{ShlivinskiHadad2026}
+Amir Shlivinski and Yakir Hadad.
+\newblock Sum rules and bounds on the reflection by linear time-varying loads, 2026.
+\newblock \doi{10.48550/arXiv.2612.38205}.
+\newblock arXiv:2612.38205 [physics.app-ph].
+
+\bibitem[Kuang and Miller(2020)]{KuangMiller2020}
+Zeyu Kuang and Owen~D. Miller.
+\newblock Computational bounds to light-matter interactions via local conservation laws.
+\newblock \emph{Physical Review Letters}, 125\penalty0 (26):\penalty0 263607, 2020.
+\newblock \doi{10.1103/PhysRevLett.125.263607}.
+\newblock arXiv:2008.13325 [physics.optics].
+
+\bibitem[Molesky et~al.(2020)Molesky, Chao, Jin, and Rodriguez]{Molesky2020}
+Sean Molesky, Pengning Chao, Weiliang Jin, and Alejandro~W. Rodriguez.
+\newblock Global {$\mathbb{T}$} operator bounds on electromagnetic scattering: Upper bounds on far-field cross sections.
+\newblock \emph{Physical Review Research}, 2\penalty0 (3):\penalty0 033172, 2020.
+\newblock \doi{10.1103/PhysRevResearch.2.033172}.
+\newblock arXiv:2001.11531 [physics.optics].
+
+\bibitem[Angeris et~al.(2021)Angeris, Vu{\v{c}}kovi{\'c}, and Boyd]{Angeris2021}
+Guillermo Angeris, Jelena Vu{\v{c}}kovi{\'c}, and Stephen Boyd.
+\newblock Heuristic methods and performance bounds for photonic design.
+\newblock \emph{Optics Express}, 29\penalty0 (2):\penalty0 2827--2854, 2021.
+\newblock \doi{10.1364/OE.415052}.
+\newblock arXiv:2011.08002 [math.OC].
+
+\bibitem[Chao et~al.(2022)Chao, Strekha, Kuate~Defo, Molesky, and Rodriguez]{Chao2022}
+Pengning Chao, Benjamin Strekha, Rodrick Kuate~Defo, Sean Molesky, and Alejandro~W. Rodriguez.
+\newblock Physical limits in electromagnetism.
+\newblock \emph{Nature Reviews Physics}, 4:\penalty0 543--559, 2022.
+\newblock \doi{10.1038/s42254-022-00468-w}.
+\newblock arXiv:2109.05667 [physics.optics].
+
+\bibitem[Vandenberghe and Andersen(2015)]{VandenbergheAndersen2015}
+Lieven Vandenberghe and Martin~S. Andersen.
+\newblock Chordal graphs and semidefinite optimization.
+\newblock \emph{Foundations and Trends in Optimization}, 1\penalty0 (4):\penalty0 241--433, 2015.
+\newblock \doi{10.1561/2400000006}.
+
+\bibitem[Rump(2006)]{Rump2006}
+Siegfried~M. Rump.
+\newblock Verification of positive definiteness.
+\newblock \emph{BIT Numerical Mathematics}, 46\penalty0 (2):\penalty0 433--452, 2006.
+\newblock \doi{10.1007/s10543-006-0056-1}.
+
+\bibitem[de~Moura and Ullrich(2021)]{deMouraUllrich2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {L}ean~4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, volume 12699 of \emph{Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+\newblock \doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem[{IEEE Standards Association}(2008)]{IEEE1597}
+{IEEE Standards Association}.
+\newblock {IEEE Std 1597.1-2008}: {IEEE} Standard for Validation of Computational Electromagnetics Computer Modeling and Simulations, 2008.
+\newblock \doi{10.1109/IEEESTD.2008.4957854}.
+
+\end{thebibliography}

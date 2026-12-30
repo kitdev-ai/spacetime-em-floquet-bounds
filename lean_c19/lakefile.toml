@@ -1,0 +1,22 @@
+name = "EMFloquetCert"
+version = "0.1.0"
+keywords = ["math", "electromagnetism", "floquet-qcqp", "lyapunov-stability", "rozanov-bound", "bode-fano"]
+defaultTargets = ["EMFloquetCert"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "EMBounds"
+
+[[lean_lib]]
+name = "EMFloquetCert"
